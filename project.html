@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project &amp; Category Subpage — SHYAM P S</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Syne', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            wcWhite: '#FFFDFB',
+            wcCream: '#F6EFE8',
+            wcSand: '#E6D8C9',
+            wcInk: '#2B1810',
+            wcMuted: '#755848',
+            wcCoffee: '#4A2C1D',
+            wcLatte: '#9C6B43',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFDFB;
+      color: #2B1810;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 70% 50% at 12% 8%, rgba(156, 107, 67, 0.16) 0%, transparent 78%),
+        radial-gradient(ellipse 60% 48% at 88% 18%, rgba(124, 77, 52, 0.13) 0%, transparent 82%),
+        linear-gradient(180deg, #FFFFFF 0%, #F8F2EB 50%, #F2E8DD 100%);
+      pointer-events: none;
+    }
+    .wc-surface {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 244, 237, 0.94) 65%, rgba(244, 235, 224, 0.92) 100%);
+      border: 1px solid rgba(156, 107, 67, 0.24);
+    }
+    .compare-box { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; }
+    .stills-track {
+      display: flex;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+    .stills-slide {
+      flex: 0 0 100%;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-wcSand">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-white border border-wcSand font-mono text-xs font-bold uppercase text-wcInk hover:border-wcCoffee transition">
+          ← Main Page
+        </a>
+        <span class="font-display font-extrabold text-base tracking-wider uppercase text-wcInk">
+          SHYAM <span class="text-wcLatte">P S</span>
+        </span>
+      </div>
+      <a id="subWhatsappBtn" href="https://wa.me/919048141736" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-mono text-xs font-bold uppercase tracking-wider hover:opacity-95 transition">
+        WhatsApp Contact ↗
+      </a>
+    </div>
+  </header>
+
+  <main id="subpageContent" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10"></main>
+
+  <footer class="border-t border-wcSand bg-white/85 py-6 font-mono text-xs text-wcMuted">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© <span id="year">2026</span> <strong class="text-wcInk">SHYAM P S</strong></span>
+      <a href="./index.html" class="text-wcCoffee hover:underline font-bold uppercase">Back to Overview</a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function getFitClasses(fit, pos) {
+      const fitCls = fit === 'contain' ? 'object-contain bg-wcCream' : 'object-cover';
+      const posMap = { top: 'object-top', center: 'object-center', bottom: 'object-bottom' };
+      return `${fitCls} ${posMap[pos] || 'object-center'}`;
+    }
+
+    function getProjectGrabs(p) {
+      const grabs = [];
+      if (Array.isArray(p.grabs) && p.grabs.length) {
+        p.grabs.forEach((g, i) => {
+          if (g && (g.beforeImg || g.afterImg)) {
+            grabs.push({
+              label: g.label || ('Grab 0' + (i + 1)),
+              beforeImg: g.beforeImg || '',
+              afterImg: g.afterImg || ''
+            });
+          }
+        });
+      }
+      if (!grabs.length && (p.beforeImg || p.afterImg)) {
+        grabs.push({
+          label: 'Grab 01',
+          beforeImg: p.beforeImg || '',
+          afterImg: p.afterImg || ''
+        });
+      }
+      return grabs;
+    }
+
+    function parseVideoEmbed(url) {
+      if (!url) return '';
+      const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (yt) {
+        return `<div class="aspect-video rounded-xl overflow-hidden border border-wcSand bg-black"><iframe src="https://www.youtube.com/embed/${yt[1]}?rel=0" class="w-full h-full border-0" allowfullscreen></iframe></div>`;
+      }
+      const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) {
+        return `<div class="aspect-video rounded-xl overflow-hidden border border-wcSand bg-black"><iframe src="https://player.vimeo.com/video/${vm[1]}" class="w-full h-full border-0" allowfullscreen></iframe></div>`;
+      }
+      return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-mono text-xs font-bold uppercase hover:opacity-95 transition">Watch Video / Reel ↗</a>`;
+    }
+
+    // Multiple Before/After Grab Stills Swipe & Compare State
+    let activeProjGrabs = [];
+    let currentGrabIdx = 0;
+
+    function selectSubGrab(index) {
+      if (!activeProjGrabs.length) return;
+      currentGrabIdx = (index + activeProjGrabs.length) % activeProjGrabs.length;
+      const g = activeProjGrabs[currentGrabIdx];
+      const beforeEl = document.getElementById('subBefore');
+      const afterEl = document.getElementById('subAfter');
+      const counterEl = document.getElementById('subGrabCounter');
+      if (beforeEl) {
+        beforeEl.innerHTML = g.beforeImg
+          ? `<img src="${esc(g.beforeImg)}" alt="Before" class="w-full h-full object-cover block" />`
+          : `<div class="w-full h-full bg-wcCream flex items-center justify-center text-wcInk font-mono text-xs">Before Log</div>`;
+      }
+      if (afterEl) {
+        afterEl.innerHTML = g.afterImg
+          ? `<img src="${esc(g.afterImg)}" alt="After" class="w-full h-full object-cover block" />`
+          : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center text-white font-mono text-xs">After Grade</div>`;
+      }
+      if (counterEl) {
+        counterEl.textContent = `${g.label} (${currentGrabIdx + 1} / ${activeProjGrabs.length})`;
+      }
+      document.querySelectorAll('[data-grab-tab]').forEach(btn => {
+        const idx = parseInt(btn.getAttribute('data-grab-tab'), 10);
+        if (idx === currentGrabIdx) {
+          btn.className = 'px-3 py-1 rounded-lg font-mono text-[11px] font-bold uppercase bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg font-mono text-[11px] font-bold uppercase bg-white border border-wcSand text-wcInk hover:border-wcCoffee';
+        }
+      });
+    }
+
+    function bindGrabSliderAndSwipe() {
+      const box = document.getElementById('subLabBox');
+      const before = document.getElementById('subBefore');
+      const div = document.getElementById('subDiv');
+      if (!box || !before || !div) return;
+      let active = false;
+      const move = x => {
+        const r = box.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(100, ((x - r.left) / r.width) * 100));
+        before.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        div.style.left = pct + '%';
+      };
+      box.addEventListener('mousedown', e => { active = true; move(e.clientX); });
+      window.addEventListener('mouseup', () => active = false);
+      window.addEventListener('mousemove', e => { if (active) move(e.clientX); });
+      box.addEventListener('touchstart', e => { active = true; move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchend', () => active = false);
+      box.addEventListener('touchmove', e => { if (active) move(e.touches[0].clientX); }, { passive: true });
+
+      // Swipeable Grab Strip (two-finger or strip swipe)
+      const strip = document.getElementById('subGrabSwipeStrip');
+      if (strip && activeProjGrabs.length > 1) {
+        let sx = 0, dx = 0;
+        strip.addEventListener('touchstart', e => { sx = e.touches[0].clientX; dx = 0; }, { passive: true });
+        strip.addEventListener('touchmove', e => { dx = e.touches[0].clientX - sx; }, { passive: true });
+        strip.addEventListener('touchend', () => {
+          if (Math.abs(dx) > 40) selectSubGrab(dx < 0 ? currentGrabIdx + 1 : currentGrabIdx - 1);
+        });
+      }
+    }
+
+    let currentSlide = 0;
+    let totalSlides = 0;
+
+    function goToStillSlide(index) {
+      if (totalSlides <= 0) return;
+      currentSlide = (index + totalSlides) % totalSlides;
+      const track = document.getElementById('stillsTrack');
+      const counter = document.getElementById('stillsCounter');
+      if (track) track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      if (counter) counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+      document.querySelectorAll('[data-thumb-idx]').forEach(btn => {
+        const idx = parseInt(btn.getAttribute('data-thumb-idx'), 10);
+        btn.classList.toggle('ring-2', idx === currentSlide);
+        btn.classList.toggle('ring-wcCoffee', idx === currentSlide);
+        btn.classList.toggle('opacity-60', idx !== currentSlide);
+      });
+    }
+
+    function initStillsSwipe() {
+      const viewport = document.getElementById('stillsViewport');
+      if (!viewport) return;
+      let startX = 0;
+      let deltaX = 0;
+      viewport.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+        deltaX = 0;
+      }, { passive: true });
+      viewport.addEventListener('touchmove', e => {
+        deltaX = e.touches[0].clientX - startX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', () => {
+        if (Math.abs(deltaX) > 40) {
+          goToStillSlide(deltaX < 0 ? currentSlide + 1 : currentSlide - 1);
+        }
+      });
+    }
+
+    async function initSubpage() {
+      let data = null;
+      try {
+        const res = await fetch('./data/site-data.json?v=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) data = await res.json();
+      } catch (e) {}
+      if (!data) {
+        const c = localStorage.getItem('shyam_wp_cms_data');
+        if (c) { try { data = JSON.parse(c); } catch (e) {} }
+      }
+      data = data || { categories: [], projects: [], hero: {} };
+      if (data.hero && data.hero.whatsapp) {
+        document.getElementById('subWhatsappBtn').href = data.hero.whatsapp;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const projId = params.get('id');
+      const catParam = params.get('cat');
+      const container = document.getElementById('subpageContent');
+
+      if (projId) {
+        const proj = (data.projects || []).find(p => p.id === projId);
+        if (!proj) {
+          container.innerHTML = `<div class="wc-surface rounded-2xl p-8 text-center font-mono text-xs text-wcMuted">Project not found. <a href="./index.html" class="text-wcCoffee underline font-bold">Return to Main Page</a></div>`;
+          return;
+        }
+        document.title = `${proj.title} — SHYAM P S`;
+        const fitCls = getFitClasses(proj.fit || 'cover', proj.pos || 'center');
+        activeProjGrabs = getProjectGrabs(proj);
+        currentGrabIdx = 0;
+
+        const galleryItems = [];
+        if (proj.image) {
+          galleryItems.push({ src: proj.image, label: 'Cover Photo' });
+        }
+        if (Array.isArray(proj.stills)) {
+          proj.stills.forEach((st, idx) => {
+            if (st) galleryItems.push({ src: st, label: `Still 0${idx + 1}` });
+          });
+        }
+        totalSlides = galleryItems.length;
+        currentSlide = 0;
+
+        const firstGrab = activeProjGrabs[0] || { label: 'Grab 01', beforeImg: '', afterImg: '' };
+
+        container.innerHTML = `
+          <div class="space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-wcSand pb-4">
+              <div>
+                <a href="./project.html?cat=${encodeURIComponent(proj.category || '')}" class="font-mono text-xs uppercase text-wcLatte hover:underline font-bold">
+                  ← ${esc(proj.category || 'Category')}
+                </a>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-wcInk mt-1">${esc(proj.title)}</h1>
+                <p class="font-mono text-xs text-wcCoffee font-semibold mt-1">${esc(proj.role || 'DI COLORIST')} • ${esc(proj.language || '')}</p>
+              </div>
+              ${proj.videoUrl ? `<a href="${esc(proj.videoUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-mono text-xs font-bold uppercase hover:opacity-95 transition">Watch Video ↗</a>` : ''}
+            </div>
+
+            ${proj.description ? `<p class="text-base text-wcInk/85 max-w-3xl leading-relaxed">${esc(proj.description)}</p>` : ''}
+
+            ${activeProjGrabs.length ? `
+              <div id="subGrabSwipeStrip" class="wc-surface rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="font-display text-xl font-bold text-wcInk">Before / After Grab Stills (${activeProjGrabs.length})</h2>
+                    <p class="font-mono text-[11px] text-wcMuted">Drag slider to compare Before/After • Swipe or tap tabs below to switch grabs</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span id="subGrabCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-mono text-xs font-bold text-wcCoffee">${esc(firstGrab.label)} (1 / ${activeProjGrabs.length})</span>
+                    ${activeProjGrabs.length > 1 ? `
+                      <button type="button" onclick="selectSubGrab(currentGrabIdx - 1)" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee font-mono text-xs font-bold">‹</button>
+                      <button type="button" onclick="selectSubGrab(currentGrabIdx + 1)" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee font-mono text-xs font-bold">›</button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                ${activeProjGrabs.length > 1 ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${activeProjGrabs.map((g, idx) => `
+                      <button type="button" data-grab-tab="${idx}" onclick="selectSubGrab(${idx})" class="px-3 py-1 rounded-lg font-mono text-[11px] font-bold uppercase ${idx === 0 ? 'bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white' : 'bg-white border border-wcSand text-wcInk hover:border-wcCoffee'}">
+                        ${esc(g.label)}
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
+                <div id="subLabBox" class="compare-box aspect-video rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
+                  <div id="subAfter" class="absolute inset-0">${firstGrab.afterImg ? `<img src="${esc(firstGrab.afterImg)}" alt="After" class="w-full h-full object-cover block" />` : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center text-white font-mono text-xs">After Grade</div>`}</div>
+                  <div id="subBefore" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);">${firstGrab.beforeImg ? `<img src="${esc(firstGrab.beforeImg)}" alt="Before" class="w-full h-full object-cover block" />` : `<div class="w-full h-full bg-wcCream flex items-center justify-center text-wcInk font-mono text-xs">Before Log</div>`}</div>
+                  <div id="subDiv" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white shadow pointer-events-none">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-[#4A2C1D] to-[#9C6B43] text-white border border-white font-mono text-[10px] font-bold flex items-center justify-center shadow">⇆</div>
+                  </div>
+                  <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white/90 border border-wcSand text-wcInk font-mono text-[10px] font-semibold uppercase pointer-events-none">Before (Log)</span>
+                  <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold uppercase pointer-events-none">After (Grade)</span>
+                </div>
+              </div>
+            ` : ''}
+
+            ${galleryItems.length ? `
+              <div class="wc-surface rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="font-display text-xl font-bold text-wcInk">Cover &amp; Project Stills</h2>
+                    <p class="font-mono text-[11px] text-wcMuted">Swipe left/right or click arrows to browse stills</p>
+                  </div>
+                  <span id="stillsCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-mono text-xs font-bold text-wcCoffee">1 / ${galleryItems.length}</span>
+                </div>
+
+                <div id="stillsViewport" class="relative overflow-hidden rounded-2xl border border-wcSand bg-wcCream">
+                  <div id="stillsTrack" class="stills-track">
+                    ${galleryItems.map(item => `
+                      <div class="stills-slide relative">
+                        <img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" class="w-full max-h-[75vh] ${fitCls} mx-auto block" />
+                        <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 border border-wcSand font-mono text-[10px] font-bold uppercase text-wcCoffee">${esc(item.label)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+
+                  ${galleryItems.length > 1 ? `
+                    <button type="button" onclick="goToStillSlide(currentSlide - 1)" aria-label="Previous still" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-wcSand text-wcInk font-bold shadow flex items-center justify-center transition">‹</button>
+                    <button type="button" onclick="goToStillSlide(currentSlide + 1)" aria-label="Next still" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-wcSand text-wcInk font-bold shadow flex items-center justify-center transition">›</button>
+                  ` : ''}
+                </div>
+
+                ${galleryItems.length > 1 ? `
+                  <div class="flex gap-2 overflow-x-auto pb-1">
+                    ${galleryItems.map((item, idx) => `
+                      <button type="button" data-thumb-idx="${idx}" onclick="goToStillSlide(${idx})" class="shrink-0 w-16 h-20 rounded-lg overflow-hidden border border-wcSand bg-white transition ${idx === 0 ? 'ring-2 ring-wcCoffee' : 'opacity-60 hover:opacity-100'}">
+                        <img src="${esc(item.src)}" alt="${esc(item.label)}" class="w-full h-full object-cover block" />
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${proj.videoUrl ? `
+              <div class="wc-surface rounded-2xl p-5 space-y-3">
+                <h2 class="font-display text-xl font-bold text-wcInk">Video / Link</h2>
+                ${parseVideoEmbed(proj.videoUrl)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+        if (activeProjGrabs.length) bindGrabSliderAndSwipe();
+        if (galleryItems.length > 1) initStillsSwipe();
+        return;
+      }
+
+      const catName = catParam || (data.categories && data.categories[0]) || 'Projects';
+      document.title = `${catName} — SHYAM P S`;
+      const catProjects = (data.projects || []).filter(p => p.category === catName);
+      const allCats = data.categories || [];
+
+      container.innerHTML = `
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-wcSand pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-wider text-wcLatte font-bold">Category Subpage</p>
+              <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-wcInk mt-1">${esc(catName)}</h1>
+            </div>
+            <div class="flex flex-wrap gap-1.5 font-mono text-xs">
+              ${allCats.map(c => `<a href="./project.html?cat=${encodeURIComponent(c)}" class="px-3 py-1.5 rounded-lg border ${c === catName ? 'bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white border-wcCoffee font-bold' : 'bg-white text-wcInk border-wcSand hover:border-wcCoffee'}">${esc(c)}</a>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            ${catProjects.length ? catProjects.map(p => {
+              const fitCls = getFitClasses(p.fit || 'cover', p.pos || 'center');
+              const pUrl = `./project.html?id=${encodeURIComponent(p.id)}`;
+              const stillsCount = Array.isArray(p.stills) ? p.stills.length : 0;
+              const grabsCount = getProjectGrabs(p).length;
+              return `
+                <article class="wc-surface rounded-2xl overflow-hidden flex flex-col">
+                  <a href="${pUrl}" class="aspect-[4/5] w-full bg-gradient-to-b from-[#FFFFFF] to-[#EFE4D7] overflow-hidden border-b border-wcSand block relative">
+                    ${p.image
+                      ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="w-full h-full ${fitCls} block" />`
+                      : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[radial-gradient(circle_at_top,rgba(156,107,67,0.14),transparent_72%)]"><span class="font-mono text-[10px] uppercase text-wcLatte font-bold">${esc(p.category)}</span><span class="font-display text-xl font-bold text-wcInk mt-2">${esc(p.title)}</span></div>`
+                    }
+                    <div class="absolute bottom-2.5 right-2.5 flex gap-1">
+                      ${grabsCount > 0 ? `<span class="px-2 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold">${grabsCount} Grabs</span>` : ''}
+                      ${stillsCount > 0 ? `<span class="px-2 py-0.5 rounded bg-white/95 border border-wcSand font-mono text-[10px] font-bold text-wcCoffee">+${stillsCount} Stills</span>` : ''}
+                    </div>
+                  </a>
+                  <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <h2 class="font-display text-base font-bold text-wcInk"><a href="${pUrl}" class="hover:text-wcLatte transition">${esc(p.title)}</a></h2>
+                      <p class="font-mono text-xs text-wcCoffee font-semibold mt-0.5">${esc(p.role || 'DI COLORIST')} • ${esc(p.language || '')}</p>
+                      ${p.description ? `<p class="text-xs text-wcMuted mt-2 leading-relaxed">${esc(p.description)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-wcSand font-mono text-[11px] font-bold uppercase">
+                      <a href="${pUrl}" class="text-wcInk hover:text-wcLatte">Swipe Grabs &amp; Stills →</a>
+                      ${p.videoUrl ? `<a href="${esc(p.videoUrl)}" target="_blank" rel="noopener noreferrer" class="text-wcCoffee hover:underline">Video ↗</a>` : ''}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('') : `<div class="col-span-full wc-surface rounded-2xl p-8 text-center font-mono text-xs text-wcMuted">No projects added under <strong class="text-wcCoffee">${esc(catName)}</strong> yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e' || e.code === 'KeyE')) {
+        e.preventDefault();
+        window.location.href = './admin.html';
+      }
+    });
+
+    initSubpage();
+  </script>
+</body>
+</html>

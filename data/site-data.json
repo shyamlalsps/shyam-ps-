@@ -1,0 +1,41 @@
+{
+  "hero": {
+    "headline": "SHYAM P S",
+    "subtitle": "DI Conformist • DI Colorist • Editor",
+    "bio": "Precision conforming and theatrical color grading inside DaVinci Resolve Studio across Malayalam, Kannada, Telugu, Tamil & English cinema.",
+    "portrait": "",
+    "portraitSize": 120,
+    "portraitFit": "cover",
+    "portraitPos": "center",
+    "projectsCount": "19+",
+    "languagesCount": "5 Langs",
+    "languagesLabel": "ML•KN•TE•TA•EN",
+    "brandsCount": "12+",
+    "brandsLabel": "Brands",
+    "brandsText": "ZEE5, Theatrical & OTT Production Houses",
+    "whatsapp": "https://wa.me/919048141736",
+    "instagram": "https://www.instagram.com/shyam_p_s_/",
+    "linkedin": "https://www.linkedin.com/",
+    "email": "hello@shyamps.in",
+    "phone": "+91 90481 41736",
+    "location": "Kochi, Kerala, India • DI Conformist, DI Colorist & Editor"
+  },
+  "categories": [
+    "Feature Films",
+    "Short Films",
+    "Web Series / OTT",
+    "Advertisements",
+    "Music Videos",
+    "Editing Works"
+  ],
+  "labProjects": [
+    {
+      "title": "Panthadikam",
+      "badge": "ZEE5 WEB SERIES",
+      "beforeImg": "",
+      "afterImg": ""
+    }
+  ],
+  "projects": [],
+  "tutorials": []
+}

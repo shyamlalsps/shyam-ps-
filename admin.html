@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFDFB;
+      color: #2B1810;
+      background-image:
+        radial-gradient(ellipse 68% 48% at 12% 8%, rgba(156, 107, 67, 0.14), transparent 76%),
+        linear-gradient(180deg, #FFFFFF 0%, #F5ECE2 100%);
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- CLEAN PASSWORD-ONLY POPUP (NO USER ID REQUIRED, DEFAULT: shyam2027) -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-[#2B1810]/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-b from-[#FFFFFF] to-[#F7EFE6] rounded-2xl border border-[#E6D8C9] shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#3D2216] to-[#7A4B32] text-white font-bold text-xl flex items-center justify-center mx-auto shadow">🔒</div>
+        <h1 class="text-lg font-bold text-[#2B1810] pt-2">Admin Dashboard Login</h1>
+        <p class="text-xs text-[#755848]">Enter password to unlock (Default: <span class="mono font-bold text-[#2B1810]">shyam2027</span>)</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label for="loginPassword" class="block font-semibold text-[#2B1810] mb-1">Password</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autofocus placeholder="Enter password..." class="w-full px-3 py-2.5 pr-16 rounded-xl bg-white border border-[#E6D8C9] focus:border-[#4A2C1D] text-[#2B1810] text-sm focus:outline-none" />
+            <button type="button" onclick="togglePasswordVisibility()" id="togglePwBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-[#FAF5EF] border border-[#E6D8C9] font-mono text-[10px] font-bold uppercase text-[#4A2C1D] hover:bg-[#EFE4D7]">
+              👁 Show
+            </button>
+          </div>
+          <p id="loginError" class="hidden text-red-600 mt-1.5 font-semibold">Incorrect password. Click "Reset Password" below if needed.</p>
+          <p id="loginResetMsg" class="hidden text-emerald-700 mt-1.5 font-semibold">Password reset to default: <span class="mono underline">shyam2027</span></p>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#3D2216] to-[#7A4B32] hover:opacity-95 text-white font-bold text-xs uppercase tracking-wider transition shadow">
+          Unlock Dashboard →
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-[#E6D8C9] flex items-center justify-between text-[11px] text-[#755848]">
+        <a href="./index.html" class="text-[#4A2C1D] font-semibold hover:underline">← Live Site</a>
+        <button type="button" onclick="openResetPasswordModal()" class="text-[#9C6B43] font-bold hover:underline">
+          ↻ Reset Password
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET / CHANGE PASSWORD MODAL -->
+  <div id="resetPwModal" class="hidden fixed inset-0 z-[60] bg-[#2B1810]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-[#E6D8C9] shadow-2xl p-6 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-[#E6D8C9] pb-2.5">
+        <h2 class="text-sm font-bold text-[#2B1810]">↻ Reset / Set New Password</h2>
+        <button type="button" onclick="closeResetPasswordModal()" class="px-2 py-0.5 rounded bg-[#FAF5EF] font-bold">✕</button>
+      </div>
+      <form onsubmit="submitNewPassword(event)" class="space-y-3">
+        <div>
+          <label class="block font-semibold text-[#2B1810] mb-1">New Password</label>
+          <input id="newResetPwInput" type="text" required minlength="4" placeholder="Type new password..." class="w-full px-3 py-2 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] text-[#2B1810] focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="submit" class="w-full py-2 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">
+            Save New Password
+          </button>
+          <button type="button" onclick="resetToFactoryDefault()" class="w-full py-2 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] text-[#4A2C1D] font-semibold hover:bg-[#EFE4D7]">
+            Restore Default Password (shyam2027)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="dashboardApp" class="hidden min-h-screen flex flex-col">
+    <header class="bg-gradient-to-r from-[#3D2216] to-[#6F432A] text-white h-12 px-4 flex items-center justify-between text-xs sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-[#F3E5D8]">⚙ PORTFOLIO CMS</span>
+        <a href="./index.html" target="_blank" class="text-white/90 hover:text-white">Visit Live Site ↗</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="resetAllDashboardData()" class="px-2.5 py-1.5 rounded bg-red-600/80 hover:bg-red-600 text-white font-semibold" title="Reset & clear all old projects/data">
+          ↻ Reset All
+        </button>
+        <button type="button" onclick="openResetPasswordModal()" class="px-2.5 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white">
+          🔑 Password
+        </button>
+        <button type="button" onclick="saveAndPublish()" id="savePublishBtn" class="px-3.5 py-1.5 rounded bg-white text-[#2B1810] hover:bg-[#F6EFE8] font-bold transition">
+          Save &amp; Publish
+        </button>
+        <button type="button" onclick="logoutAdmin()" class="px-2.5 py-1.5 rounded bg-white/15 hover:bg-white/25 text-white">
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col md:flex-row">
+      <aside class="w-full md:w-60 bg-white/90 text-[#2B1810] border-r border-[#E6D8C9] p-3 space-y-1 text-xs shrink-0">
+        <button type="button" onclick="showTab('projects')" id="nav-projects" class="w-full text-left px-3 py-2.5 rounded bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">1. Projects &amp; Multi-Grabs</button>
+        <button type="button" onclick="showTab('tutorials')" id="nav-tutorials" class="w-full text-left px-3 py-2.5 rounded hover:bg-[#F6EFE8]">2. Tutorials (Single Page)</button>
+        <button type="button" onclick="showTab('profile')" id="nav-profile" class="w-full text-left px-3 py-2.5 rounded hover:bg-[#F6EFE8]">3. Personal Details &amp; Sync</button>
+      </aside>
+
+      <main class="flex-1 p-5 sm:p-8 max-w-5xl space-y-6">
+        <div id="statusBanner" class="hidden p-3.5 rounded-lg bg-[#4A2C1D] text-white text-xs font-medium"></div>
+
+        <!-- TAB 1: CATEGORIES & PROJECTS -->
+        <section id="tab-projects" class="space-y-6">
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-3 text-xs">
+            <h2 class="text-sm font-bold text-[#2B1810]">Categories (Click ✎ to Rename)</h2>
+            <form onsubmit="addCategory(event)" class="flex gap-2">
+              <input id="newCatName" type="text" required placeholder="e.g., Feature Films, Short Films, Web Series..." class="flex-1 px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9] text-[#2B1810]" />
+              <button type="submit" class="px-4 py-2 rounded bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">+ Add Category</button>
+            </form>
+            <div id="adminCatChips" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold text-[#2B1810]">Add New Project (Cover + Multiple Swipe Stills + Multiple Before/After Grab Stills)</h2>
+              <p class="text-xs text-[#755848] mt-0.5">Select multiple Before &amp; After Grab Stills at once—visitors can swipe and switch through every Before/After grab in the Color Lab and Project page!</p>
+            </div>
+            <form onsubmit="addProject(event)" class="grid sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">Project Title *</label>
+                <input id="pTitle" type="text" required placeholder="e.g., Panthadikam" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Category *</label>
+                <select id="pCategory" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]"></select>
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">Job Role *</label>
+                <select id="pRoleSelect" onchange="toggleCustomInput('pRoleSelect', 'pRoleCustom')" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                  <option value="DI CONFORMIST">DI CONFORMIST</option>
+                  <option value="DI COLORIST" selected>DI COLORIST</option>
+                  <option value="EDITOR">EDITOR</option>
+                  <option value="__custom__">Custom Role (Type Manually)...</option>
+                </select>
+                <input id="pRoleCustom" type="text" placeholder="Type custom job role..." class="hidden mt-2 w-full px-3 py-2 rounded bg-white border border-[#9C6B43]" />
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">Language *</label>
+                <select id="pLangSelect" onchange="toggleCustomInput('pLangSelect', 'pLangCustom')" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                  <option value="Malayalam" selected>Malayalam</option>
+                  <option value="Kannada">Kannada</option>
+                  <option value="Telugu">Telugu</option>
+                  <option value="Tamil">Tamil</option>
+                  <option value="English">English</option>
+                  <option value="__custom__">Custom Language (Type Manually)...</option>
+                </select>
+                <input id="pLangCustom" type="text" placeholder="Type custom language..." class="hidden mt-2 w-full px-3 py-2 rounded bg-white border border-[#9C6B43]" />
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">1. Cover Photo (4:5 Main Card Poster)</label>
+                <input id="pImageFile" type="file" accept="image/*" class="w-full text-xs" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">4:5 Image Fit &amp; Focus</label>
+                <div class="flex gap-2">
+                  <select id="pFit" class="flex-1 px-2 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                    <option value="cover">Cover (Fill 4:5)</option>
+                    <option value="contain">Full Fit</option>
+                  </select>
+                  <select id="pPos" class="flex-1 px-2 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                    <option value="bottom">Bottom</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- MULTIPLE PROJECT STILLS -->
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#9C6B43]">
+                <label class="block font-bold text-[#2B1810] mb-1">2. Project Stills Gallery (Select Multiple Stills at Once — Swipeable)</label>
+                <input id="pStillsFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pStillsFiles', 'pStillsCountLabel')" class="w-full text-xs" />
+                <p id="pStillsCountLabel" class="mono text-[11px] text-[#755848] mt-1">Hold Ctrl/Cmd or drag to select multiple stills together.</p>
+              </div>
+
+              <!-- MULTIPLE BEFORE / AFTER GRAB STILLS -> AUTO FETCH INTO COLOR LAB & SWIPEABLE SUBPAGE -->
+              <div class="p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D]">
+                <label class="block font-bold text-[#2B1810] mb-1">3A. Before Grab Stills (Multiple Raw Logs)</label>
+                <input id="pBeforeFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pBeforeFiles', 'pBeforeCountLabel')" class="w-full text-xs" />
+                <p id="pBeforeCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select 1 or multiple Before (Log) grab stills in order.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D]">
+                <label class="block font-bold text-[#2B1810] mb-1">3B. After Grab Stills (Multiple Final Grades)</label>
+                <input id="pAfterFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pAfterFiles', 'pAfterCountLabel')" class="w-full text-xs" />
+                <p id="pAfterCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select matching After (Grade) grab stills in the same order.</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">Video Link (YouTube / Instagram / Vimeo)</label>
+                <input id="pVideoUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">Short Description</label>
+                <textarea id="pDesc" rows="2" placeholder="Credits, camera log pipeline, color notes..." class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]"></textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" id="addProjectSubmitBtn" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] hover:opacity-95 text-white font-bold">
+                  + Add Project &amp; Publish
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#2B1810]">Published Projects (Click ✎ Edit Details to Add/Manage Multi-Grabs &amp; Stills)</h3>
+            <div id="adminProjectsList" class="divide-y divide-[#E6D8C9] text-xs"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TUTORIALS -->
+        <section id="tab-tutorials" class="hidden space-y-6">
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-4">
+            <h2 class="text-base font-bold text-[#2B1810]">Add Tutorial (With Custom Thumbnail &amp; Video Link)</h2>
+            <form onsubmit="addTutorial(event)" class="grid sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">Tutorial Title *</label>
+                <input id="tTitle" type="text" required placeholder="e.g., DaVinci Resolve Color Space Transform" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Tag</label>
+                <input id="tTag" type="text" value="Color Grading" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Tutorial Thumbnail Image</label>
+                <input id="tThumbFile" type="file" accept="image/*" class="w-full text-xs" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Thumbnail Fit</label>
+                <select id="tFit" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                  <option value="cover">Cover (Fill Frame)</option>
+                  <option value="contain">Full Fit</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">YouTube / Instagram / Video Link *</label>
+                <input id="tUrl" type="url" required placeholder="https://youtube.com/... or https://instagram.com/..." class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div class="sm:col-span-2">
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] hover:opacity-95 text-white font-bold">
+                  + Add Tutorial &amp; Publish
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-3">
+            <h3 class="text-sm font-bold text-[#2B1810]">Published Tutorials</h3>
+            <div id="adminTutorialsList" class="divide-y divide-[#E6D8C9] text-xs"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PERSONAL DETAILS & SYNC -->
+        <section id="tab-profile" class="hidden space-y-6">
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-4 text-xs">
+            <h2 class="text-base font-bold text-[#2B1810]">Personal Details, Profile Photo &amp; Summary Boxes</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold mb-1">Name</label>
+                <input id="hHeadline" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Role Subtitle</label>
+                <input id="hSubtitle" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Upload / Replace Profile Photo</label>
+                <input id="hPortraitFile" type="file" accept="image/*" onchange="updatePortrait(event)" class="w-full text-xs" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Profile Photo Size (px): <span id="portraitSizeLabel" class="font-bold text-[#9C6B43]">120px</span></label>
+                <input id="hPortraitSize" type="range" min="80" max="190" value="120" oninput="document.getElementById('portraitSizeLabel').textContent = this.value + 'px'" class="w-full accent-[#4A2C1D] cursor-pointer" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Profile Photo Fit</label>
+                <select id="hPortraitFit" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                  <option value="cover">Cover (Fill Frame)</option>
+                  <option value="contain">Full Fit</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Profile Photo Focus</label>
+                <select id="hPortraitPos" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                  <option value="center">Center</option>
+                  <option value="top">Top</option>
+                  <option value="bottom">Bottom</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">Box 1 — Projects Count</label>
+                <input id="hProjectsCount" type="text" placeholder="19+" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Box 2 — Languages Count &amp; Label</label>
+                <div class="flex gap-2">
+                  <input id="hLanguagesCount" type="text" placeholder="5 Langs" class="w-1/3 px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+                  <input id="hLanguagesLabel" type="text" placeholder="ML•KN•TE•TA•EN" class="w-2/3 px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Box 3 — Brands Count &amp; Label</label>
+                <div class="flex gap-2">
+                  <input id="hBrandsCount" type="text" placeholder="12+" class="w-1/3 px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+                  <input id="hBrandsLabel" type="text" placeholder="Brands" class="w-2/3 px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Brands Worked With</label>
+                <input id="hBrandsText" type="text" placeholder="ZEE5, Theatrical & OTT Studios" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+
+              <div>
+                <label class="block font-semibold mb-1">WhatsApp Link</label>
+                <input id="hWhatsapp" type="url" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Instagram Link</label>
+                <input id="hInstagram" type="url" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">LinkedIn Link</label>
+                <input id="hLinkedin" type="url" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Contact Email</label>
+                <input id="hEmail" type="email" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Phone / WhatsApp Number</label>
+                <input id="hPhone" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Location / Title Line</label>
+                <input id="hLocation" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-semibold mb-1">Bio</label>
+                <textarea id="hBio" rows="2" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white/95 rounded-xl border border-[#E6D8C9] p-5 space-y-4 text-xs">
+            <h2 class="text-base font-bold text-[#2B1810]">Automatic Live Website Sync (GitHub + Vercel)</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-semibold mb-1">GitHub Username</label>
+                <input id="ghOwner" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">GitHub Repository Name</label>
+                <input id="ghRepo" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Branch</label>
+                <input id="ghBranch" type="text" value="main" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">GitHub Personal Access Token</label>
+                <input id="ghToken" type="password" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+              </div>
+            </div>
+            <button type="button" onclick="saveGitHubConfig()" class="px-4 py-2 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">
+              Save GitHub Auto-Sync Connection
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- FULL POST-UPLOAD PROJECT EDIT MODAL (INCLUDES MULTI-GRAB & MULTI-STILL MANAGEMENT) -->
+  <div id="editProjectModal" class="hidden fixed inset-0 z-50 bg-[#2B1810]/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#E6D8C9] shadow-2xl w-full max-w-2xl p-6 space-y-4 text-xs my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#E6D8C9] pb-3">
+        <h3 class="text-base font-bold text-[#2B1810]">✎ Edit Project Details, Multi-Stills &amp; Multi-Grabs</h3>
+        <button type="button" onclick="closeEditProjectModal()" class="px-2.5 py-1 rounded bg-[#FAF5EF] hover:bg-[#E6D8C9] font-bold">✕</button>
+      </div>
+      <form onsubmit="submitEditProjectModal(event)" class="grid sm:grid-cols-2 gap-4">
+        <input type="hidden" id="editProjIdx" />
+        <div>
+          <label class="block font-semibold mb-1">Project Title *</label>
+          <input id="epTitle" type="text" required class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Category *</label>
+          <select id="epCategory" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]"></select>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Job Role *</label>
+          <select id="epRoleSelect" onchange="toggleCustomInput('epRoleSelect', 'epRoleCustom')" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+            <option value="DI CONFORMIST">DI CONFORMIST</option>
+            <option value="DI COLORIST">DI COLORIST</option>
+            <option value="EDITOR">EDITOR</option>
+            <option value="__custom__">Custom Role...</option>
+          </select>
+          <input id="epRoleCustom" type="text" placeholder="Type custom role..." class="hidden mt-2 w-full px-3 py-2 rounded bg-white border border-[#9C6B43]" />
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Language *</label>
+          <select id="epLangSelect" onchange="toggleCustomInput('epLangSelect', 'epLangCustom')" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+            <option value="Malayalam">Malayalam</option>
+            <option value="Kannada">Kannada</option>
+            <option value="Telugu">Telugu</option>
+            <option value="Tamil">Tamil</option>
+            <option value="English">English</option>
+            <option value="__custom__">Custom Language...</option>
+          </select>
+          <input id="epLangCustom" type="text" placeholder="Type custom language..." class="hidden mt-2 w-full px-3 py-2 rounded bg-white border border-[#9C6B43]" />
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Replace Cover Photo (Optional)</label>
+          <input id="epImageFile" type="file" accept="image/*" class="w-full text-xs" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">4:5 Fit &amp; Focus</label>
+          <div class="flex gap-2">
+            <select id="epFit" class="flex-1 px-2 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+              <option value="cover">Cover (Fill 4:5)</option>
+              <option value="contain">Full Fit</option>
+            </select>
+            <select id="epPos" class="flex-1 px-2 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+              <option value="center">Center</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#9C6B43] space-y-2.5">
+          <label class="block font-bold text-[#2B1810]">Add More Stills to Swipe Gallery (Select Multiple Files at Once)</label>
+          <input id="epStillsFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('epStillsFiles', 'epStillsCountLabel')" class="w-full text-xs" />
+          <p id="epStillsCountLabel" class="mono text-[11px] text-[#755848]">Select multiple images to append to this project's swipeable stills.</p>
+          <div id="epExistingStillsGrid" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D] space-y-2.5">
+          <label class="block font-bold text-[#2B1810]">Add More Before / After Grab Stills (Select Multiple Files at Once)</label>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <span class="block font-semibold mb-1">Before Grab Stills (Raw Log)</span>
+              <input id="epBeforeFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('epBeforeFiles', 'epBeforeCountLabel')" class="w-full text-xs" />
+              <p id="epBeforeCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select 1 or more Before images</p>
+            </div>
+            <div>
+              <span class="block font-semibold mb-1">After Grab Stills (Final Grade)</span>
+              <input id="epAfterFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('epAfterFiles', 'epAfterCountLabel')" class="w-full text-xs" />
+              <p id="epAfterCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select matching After images</p>
+            </div>
+          </div>
+          <div id="epExistingGrabsGrid" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Video Link (YouTube / Instagram / Vimeo)</label>
+          <input id="epVideoUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold mb-1">Description</label>
+          <textarea id="epDesc" rows="3" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]"></textarea>
+        </div>
+
+        <div class="sm:col-span-2 flex items-center justify-end gap-2 pt-2 border-t border-[#E6D8C9]">
+          <button type="button" onclick="closeEditProjectModal()" class="px-4 py-2 rounded-lg border border-[#E6D8C9] font-semibold">Cancel</button>
+          <button type="submit" id="saveEditProjBtn" class="px-5 py-2 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">
+            Save Changes &amp; Publish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TUTORIAL EDIT MODAL -->
+  <div id="editTutorialModal" class="hidden fixed inset-0 z-50 bg-[#2B1810]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#E6D8C9] shadow-2xl w-full max-w-lg p-6 space-y-4 text-xs">
+      <div class="flex items-center justify-between border-b border-[#E6D8C9] pb-3">
+        <h3 class="text-base font-bold text-[#2B1810]">✎ Edit Tutorial Details</h3>
+        <button type="button" onclick="closeEditTutorialModal()" class="px-2.5 py-1 rounded bg-[#FAF5EF] hover:bg-[#E6D8C9] font-bold">✕</button>
+      </div>
+      <form onsubmit="submitEditTutorialModal(event)" class="space-y-3.5">
+        <input type="hidden" id="editTutIdx" />
+        <div>
+          <label class="block font-semibold mb-1">Tutorial Title *</label>
+          <input id="etTitle" type="text" required class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Tag</label>
+            <input id="etTag" type="text" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Thumbnail Fit</label>
+            <select id="etFit" class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+              <option value="cover">Cover</option>
+              <option value="contain">Full Fit</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Replace Tutorial Thumbnail (Optional)</label>
+          <input id="etThumbFile" type="file" accept="image/*" class="w-full text-xs" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Video Link *</label>
+          <input id="etUrl" type="url" required class="w-full px-3 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[#E6D8C9]">
+          <button type="button" onclick="closeEditTutorialModal()" class="px-4 py-2 rounded-lg border border-[#E6D8C9] font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold">
+            Save Tutorial &amp; Publish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PASS = 'shyam2027';
+    const ROLE_OPTIONS = ['DI CONFORMIST', 'DI COLORIST', 'EDITOR'];
+    const LANG_OPTIONS = ['Malayalam', 'Kannada', 'Telugu', 'Tamil', 'English'];
+    let SITE_DATA = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePwBtn');
+      if (!inp || !btn) return;
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? '🙈 Hide' : '👁 Show';
+    }
+
+    function openResetPasswordModal() {
+      document.getElementById('newResetPwInput').value = '';
+      document.getElementById('resetPwModal').classList.remove('hidden');
+      document.getElementById('newResetPwInput').focus();
+    }
+
+    function closeResetPasswordModal() {
+      document.getElementById('resetPwModal').classList.add('hidden');
+    }
+
+    function submitNewPassword(e) {
+      e.preventDefault();
+      const val = (document.getElementById('newResetPwInput').value || '').trim();
+      if (!val) return;
+      localStorage.setItem('shyam_wp_admin_pw', val);
+      closeResetPasswordModal();
+      document.getElementById('loginPassword').value = val;
+      document.getElementById('loginError').classList.add('hidden');
+      const msg = document.getElementById('loginResetMsg');
+      if (msg) {
+        msg.innerHTML = 'New password saved! Click <strong>Unlock Dashboard</strong>.';
+        msg.classList.remove('hidden');
+      }
+      if (sessionStorage.getItem('shyam_wp_logged_in') === '1') {
+        showStatus('Admin password updated successfully!');
+      }
+    }
+
+    function resetToFactoryDefault() {
+      localStorage.removeItem('shyam_wp_admin_pw');
+      localStorage.removeItem('shyam_wp_admin_user');
+      closeResetPasswordModal();
+      document.getElementById('loginPassword').value = DEFAULT_PASS;
+      document.getElementById('loginError').classList.add('hidden');
+      const msg = document.getElementById('loginResetMsg');
+      if (msg) {
+        msg.innerHTML = 'Password reset to default: <span class="mono underline">shyam2027</span>';
+        msg.classList.remove('hidden');
+      }
+      if (sessionStorage.getItem('shyam_wp_logged_in') === '1') {
+        showStatus('Admin password restored to default: shyam2027');
+      }
+    }
+
+    function handleLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const pw = (document.getElementById('loginPassword').value || '').trim();
+      const storedPw = (localStorage.getItem('shyam_wp_admin_pw') || DEFAULT_PASS).trim();
+
+      if (pw === storedPw) {
+        sessionStorage.setItem('shyam_wp_logged_in', '1');
+        document.getElementById('loginError').classList.add('hidden');
+        openDashboard();
+      } else {
+        document.getElementById('loginResetMsg').classList.add('hidden');
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+      return false;
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('shyam_wp_logged_in');
+      location.reload();
+    }
+
+    function getFreshDefaultData() {
+      return {
+        hero: {
+          headline: 'SHYAM P S',
+          subtitle: 'DI Conformist • DI Colorist • Editor',
+          bio: 'Precision conforming and theatrical color grading inside DaVinci Resolve Studio across Malayalam, Kannada, Telugu, Tamil & English cinema.',
+          portrait: '',
+          portraitSize: 120,
+          portraitFit: 'cover',
+          portraitPos: 'center',
+          projectsCount: '19+',
+          languagesCount: '5 Langs',
+          languagesLabel: 'ML•KN•TE•TA•EN',
+          brandsCount: '12+',
+          brandsLabel: 'Brands',
+          brandsText: 'ZEE5, Theatrical & OTT Production Houses',
+          whatsapp: 'https://wa.me/919048141736',
+          instagram: 'https://www.instagram.com/shyam_p_s_/',
+          linkedin: 'https://www.linkedin.com/',
+          email: 'hello@shyamps.in',
+          phone: '+91 90481 41736',
+          location: 'Kochi, Kerala, India • DI Conformist, DI Colorist & Editor'
+        },
+        categories: ['Feature Films', 'Short Films', 'Web Series / OTT', 'Advertisements', 'Music Videos', 'Editing Works'],
+        labProjects: [{ title: 'Panthadikam', badge: 'ZEE5 WEB SERIES', beforeImg: '', afterImg: '' }],
+        projects: [],
+        tutorials: []
+      };
+    }
+
+    async function resetAllDashboardData() {
+      if (!confirm('Reset all projects, grabs, stills, and tutorials to a clean fresh slate?')) return;
+      localStorage.removeItem('shyam_wp_cms_data');
+      SITE_DATA = getFreshDefaultData();
+      renderAllLists();
+      await saveAndPublish();
+      showStatus('All old data cleared! Fresh clean slate is ready.');
+    }
+
+    function previewSelectedCount(inputId, labelId) {
+      const inp = document.getElementById(inputId);
+      const lbl = document.getElementById(labelId);
+      if (!inp || !lbl) return;
+      const n = inp.files ? inp.files.length : 0;
+      lbl.textContent = n > 0
+        ? `✓ ${n} ${n === 1 ? 'file' : 'files'} selected and ready`
+        : 'Select 1 or multiple images';
+    }
+
+    function toggleCustomInput(selectId, inputId) {
+      const sel = document.getElementById(selectId);
+      const inp = document.getElementById(inputId);
+      if (!sel || !inp) return;
+      const isCustom = sel.value === '__custom__';
+      inp.classList.toggle('hidden', !isCustom);
+      if (isCustom) inp.focus();
+    }
+
+    function compressImage(file, maxDim = 820, quality = 0.7) {
+      return new Promise(resolve => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            let out = canvas.toDataURL('image/webp', quality);
+            if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', quality);
+            resolve(out);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compressMultipleImages(fileList, maxDim = 880, quality = 0.72) {
+      const files = Array.from(fileList || []);
+      const results = [];
+      for (const f of files) {
+        const compressed = await compressImage(f, maxDim, quality);
+        if (compressed) results.push(compressed);
+      }
+      return results;
+    }
+
+    function pairBeforeAfterGrabs(beforeArr, afterArr, startIdx = 0) {
+      const count = Math.max(beforeArr.length, afterArr.length);
+      const pairs = [];
+      for (let i = 0; i < count; i++) {
+        pairs.push({
+          label: 'Grab 0' + (startIdx + i + 1),
+          beforeImg: beforeArr[i] || '',
+          afterImg: afterArr[i] || ''
+        });
+      }
+      return pairs;
+    }
+
+    function getProjectGrabs(p) {
+      if (Array.isArray(p.grabs) && p.grabs.length) return p.grabs;
+      if (p.beforeImg || p.afterImg) {
+        return [{ label: 'Grab 01', beforeImg: p.beforeImg || '', afterImg: p.afterImg || '' }];
+      }
+      return [];
+    }
+
+    async function openDashboard() {
+      const loginEl = document.getElementById('loginScreen');
+      const dashEl = document.getElementById('dashboardApp');
+      if (loginEl) loginEl.style.display = 'none';
+      if (dashEl) {
+        dashEl.classList.remove('hidden');
+        dashEl.style.display = 'flex';
+      }
+
+      try {
+        const res = await fetch('./data/site-data.json?v=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) SITE_DATA = await res.json();
+      } catch (e) {}
+
+      if (!SITE_DATA) {
+        const local = localStorage.getItem('shyam_wp_cms_data');
+        if (local) { try { SITE_DATA = JSON.parse(local); } catch (e) {} }
+      }
+      if (!SITE_DATA) {
+        SITE_DATA = getFreshDefaultData();
+      }
+
+      loadGitHubConfig();
+      renderAllLists();
+    }
+
+    function showTab(name) {
+      ['projects', 'tutorials', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('nav-' + t);
+        btn.className = t === name
+          ? 'w-full text-left px-3 py-2.5 rounded bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white font-bold'
+          : 'w-full text-left px-3 py-2.5 rounded hover:bg-[#F6EFE8]';
+      });
+    }
+
+    function renderAllLists() {
+      const cats = SITE_DATA.categories || [];
+      document.getElementById('pCategory').innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('adminCatChips').innerHTML = cats.map((c, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] font-semibold text-[#2B1810]">
+          ${esc(c)}
+          <button type="button" onclick="renameCategory(${i})" class="text-[#9C6B43] hover:text-[#2B1810]" title="Rename Category">✎</button>
+          <button type="button" onclick="deleteCategory(${i})" class="text-red-600 hover:text-red-800" title="Delete Category">✕</button>
+        </span>
+      `).join('');
+
+      const h = SITE_DATA.hero || {};
+      document.getElementById('hHeadline').value = h.headline || '';
+      document.getElementById('hSubtitle').value = h.subtitle || '';
+      document.getElementById('hPortraitSize').value = h.portraitSize || 120;
+      document.getElementById('portraitSizeLabel').textContent = (h.portraitSize || 120) + 'px';
+      document.getElementById('hPortraitFit').value = h.portraitFit || 'cover';
+      document.getElementById('hPortraitPos').value = h.portraitPos || 'center';
+      document.getElementById('hProjectsCount').value = h.projectsCount || '19+';
+      document.getElementById('hLanguagesCount').value = h.languagesCount || '5 Langs';
+      document.getElementById('hLanguagesLabel').value = h.languagesLabel || 'ML•KN•TE•TA•EN';
+      document.getElementById('hBrandsCount').value = h.brandsCount || '12+';
+      document.getElementById('hBrandsLabel').value = h.brandsLabel || 'Brands';
+      document.getElementById('hBrandsText').value = h.brandsText || '';
+      document.getElementById('hWhatsapp').value = h.whatsapp || 'https://wa.me/919048141736';
+      document.getElementById('hInstagram').value = h.instagram || 'https://www.instagram.com/shyam_p_s_/';
+      document.getElementById('hLinkedin').value = h.linkedin || 'https://www.linkedin.com/';
+      document.getElementById('hEmail').value = h.email || 'hello@shyamps.in';
+      document.getElementById('hPhone').value = h.phone || '+91 90481 41736';
+      document.getElementById('hLocation').value = h.location || '';
+      document.getElementById('hBio').value = h.bio || '';
+
+      document.getElementById('adminProjectsList').innerHTML = (SITE_DATA.projects || []).map((p, idx) => {
+        const stillsCount = Array.isArray(p.stills) ? p.stills.length : 0;
+        const grabsCount = getProjectGrabs(p).length;
+        return `
+          <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-[#2B1810]">${esc(p.title)}</div>
+              <div class="mono text-[11px] text-[#755848]">
+                ${esc(p.category)} • ${esc(p.role || 'DI COLORIST')} • ${esc(p.language || '')}
+                • ${grabsCount} Grab Pairs • ${stillsCount} Stills
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openEditProjectModal(${idx})" class="px-3 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#9C6B43] text-[#2B1810] hover:bg-[#EFE4D7] font-bold">
+                ✎ Edit Details, Grabs &amp; Stills
+              </button>
+              <button type="button" onclick="deleteProject(${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="py-3 text-[#755848]">No projects added yet.</p>';
+
+      document.getElementById('adminTutorialsList').innerHTML = (SITE_DATA.tutorials || []).map((t, idx) => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-bold text-[#2B1810]">#${String(idx + 1).padStart(2, '0')} ${esc(t.title)}</div>
+            <div class="mono text-[11px] text-[#755848] truncate">${esc(t.tag)} • ${esc(t.url)}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openEditTutorialModal(${idx})" class="px-3 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#9C6B43] text-[#2B1810] hover:bg-[#EFE4D7] font-bold">
+              ✎ Edit
+            </button>
+            <button type="button" onclick="deleteTutorial(${idx})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('') || '<p class="py-3 text-[#755848]">No tutorials added yet.</p>';
+    }
+
+    async function addCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) return;
+      if (!SITE_DATA.categories.includes(name)) SITE_DATA.categories.push(name);
+      document.getElementById('newCatName').value = '';
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function renameCategory(idx) {
+      const oldName = SITE_DATA.categories[idx];
+      if (!oldName) return;
+      const newName = prompt('Rename category:', oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const trimmed = newName.trim();
+      SITE_DATA.categories[idx] = trimmed;
+      (SITE_DATA.projects || []).forEach(p => {
+        if (p.category === oldName) p.category = trimmed;
+      });
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function deleteCategory(idx) {
+      if (SITE_DATA.categories.length <= 1) return;
+      SITE_DATA.categories.splice(idx, 1);
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function addProject(e) {
+      e.preventDefault();
+      const btn = document.getElementById('addProjectSubmitBtn');
+      if (btn) btn.textContent = 'Compressing & Uploading...';
+      try {
+        const roleSel = document.getElementById('pRoleSelect').value;
+        const role = roleSel === '__custom__'
+          ? (document.getElementById('pRoleCustom').value.trim() || 'DI COLORIST')
+          : roleSel;
+
+        const langSel = document.getElementById('pLangSelect').value;
+        const language = langSel === '__custom__'
+          ? (document.getElementById('pLangCustom').value.trim() || 'Malayalam')
+          : langSel;
+
+        const imgData = await compressImage(document.getElementById('pImageFile').files[0], 820, 0.72);
+        const stillsArr = await compressMultipleImages(document.getElementById('pStillsFiles').files, 860, 0.7);
+        const beforeArr = await compressMultipleImages(document.getElementById('pBeforeFiles').files, 960, 0.74);
+        const afterArr = await compressMultipleImages(document.getElementById('pAfterFiles').files, 960, 0.74);
+        const grabsArr = pairBeforeAfterGrabs(beforeArr, afterArr, 0);
+
+        SITE_DATA.projects.unshift({
+          id: 'proj-' + Date.now(),
+          title: document.getElementById('pTitle').value.trim(),
+          category: document.getElementById('pCategory').value,
+          role,
+          language,
+          description: document.getElementById('pDesc').value.trim(),
+          videoUrl: document.getElementById('pVideoUrl').value.trim(),
+          fit: document.getElementById('pFit').value,
+          pos: document.getElementById('pPos').value,
+          image: imgData || (stillsArr[0] || ''),
+          stills: stillsArr,
+          grabs: grabsArr,
+          beforeImg: grabsArr[0]?.beforeImg || '',
+          afterImg: grabsArr[0]?.afterImg || ''
+        });
+        e.target.reset();
+        document.getElementById('pRoleCustom').classList.add('hidden');
+        document.getElementById('pLangCustom').classList.add('hidden');
+        document.getElementById('pStillsCountLabel').textContent = 'Hold Ctrl/Cmd or drag to select multiple stills together.';
+        document.getElementById('pBeforeCountLabel').textContent = 'Select 1 or multiple Before (Log) grab stills in order.';
+        document.getElementById('pAfterCountLabel').textContent = 'Select matching After (Grade) grab stills in the same order.';
+        renderAllLists();
+        await saveAndPublish();
+      } finally {
+        if (btn) btn.textContent = '+ Add Project & Publish';
+      }
+    }
+
+    function renderModalStillsPreview(idx) {
+      const p = SITE_DATA.projects[idx];
+      const grid = document.getElementById('epExistingStillsGrid');
+      if (!grid || !p) return;
+      const stills = Array.isArray(p.stills) ? p.stills : [];
+      if (!stills.length) {
+        grid.innerHTML = '<span class="mono text-[10px] text-[#755848]">No extra stills uploaded yet.</span>';
+        return;
+      }
+      grid.innerHTML = stills.map((src, sIdx) => `
+        <div class="relative w-14 h-16 rounded-lg overflow-hidden border border-[#E6D8C9] bg-white">
+          <img src="${esc(src)}" alt="Still ${sIdx + 1}" class="w-full h-full object-cover block" />
+          <button type="button" onclick="removeProjectStill(${idx}, ${sIdx})" title="Remove still" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderModalGrabsPreview(idx) {
+      const p = SITE_DATA.projects[idx];
+      const grid = document.getElementById('epExistingGrabsGrid');
+      if (!grid || !p) return;
+      const grabs = getProjectGrabs(p);
+      if (!grabs.length) {
+        grid.innerHTML = '<span class="mono text-[10px] text-[#755848]">No Before/After grab pairs uploaded yet.</span>';
+        return;
+      }
+      grid.innerHTML = grabs.map((g, gIdx) => `
+        <div class="relative flex items-center gap-1 p-1.5 rounded-lg border border-[#E6D8C9] bg-white">
+          ${g.beforeImg ? `<img src="${esc(g.beforeImg)}" alt="Before" class="w-12 h-8 object-cover rounded" />` : '<span class="w-12 h-8 bg-[#FAF5EF] flex items-center justify-center text-[9px]">Log</span>'}
+          ${g.afterImg ? `<img src="${esc(g.afterImg)}" alt="After" class="w-12 h-8 object-cover rounded" />` : '<span class="w-12 h-8 bg-[#FAF5EF] flex items-center justify-center text-[9px]">Grade</span>'}
+          <span class="mono text-[10px] font-bold px-1">${esc(g.label || ('Grab 0' + (gIdx + 1)))}</span>
+          <button type="button" onclick="removeProjectGrab(${idx}, ${gIdx})" title="Remove grab pair" class="w-4 h-4 rounded-full bg-red-600 text-white text-[10px] leading-none flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeProjectStill(projIdx, stillIdx) {
+      const p = SITE_DATA.projects[projIdx];
+      if (!p || !Array.isArray(p.stills)) return;
+      p.stills.splice(stillIdx, 1);
+      renderModalStillsPreview(projIdx);
+    }
+
+    function removeProjectGrab(projIdx, grabIdx) {
+      const p = SITE_DATA.projects[projIdx];
+      if (!p) return;
+      if (!Array.isArray(p.grabs)) p.grabs = getProjectGrabs(p);
+      p.grabs.splice(grabIdx, 1);
+      p.beforeImg = p.grabs[0]?.beforeImg || '';
+      p.afterImg = p.grabs[0]?.afterImg || '';
+      renderModalGrabsPreview(projIdx);
+    }
+
+    function openEditProjectModal(idx) {
+      const p = SITE_DATA.projects[idx];
+      if (!p) return;
+      document.getElementById('editProjIdx').value = idx;
+      document.getElementById('epTitle').value = p.title || '';
+
+      const cats = SITE_DATA.categories || [];
+      document.getElementById('epCategory').innerHTML = cats.map(c =>
+        `<option value="${esc(c)}" ${p.category === c ? 'selected' : ''}>${esc(c)}</option>`
+      ).join('');
+
+      const isRolePreset = ROLE_OPTIONS.includes(p.role);
+      document.getElementById('epRoleSelect').value = isRolePreset ? p.role : '__custom__';
+      const roleCust = document.getElementById('epRoleCustom');
+      roleCust.value = isRolePreset ? '' : (p.role || '');
+      roleCust.classList.toggle('hidden', isRolePreset);
+
+      const isLangPreset = LANG_OPTIONS.includes(p.language);
+      document.getElementById('epLangSelect').value = isLangPreset ? p.language : '__custom__';
+      const langCust = document.getElementById('epLangCustom');
+      langCust.value = isLangPreset ? '' : (p.language || '');
+      langCust.classList.toggle('hidden', isLangPreset);
+
+      document.getElementById('epFit').value = p.fit || 'cover';
+      document.getElementById('epPos').value = p.pos || 'center';
+      document.getElementById('epVideoUrl').value = p.videoUrl || '';
+      document.getElementById('epDesc').value = p.description || '';
+      document.getElementById('epImageFile').value = '';
+      document.getElementById('epStillsFiles').value = '';
+      document.getElementById('epBeforeFiles').value = '';
+      document.getElementById('epAfterFiles').value = '';
+
+      renderModalStillsPreview(idx);
+      renderModalGrabsPreview(idx);
+      document.getElementById('editProjectModal').classList.remove('hidden');
+    }
+
+    function closeEditProjectModal() {
+      document.getElementById('editProjectModal').classList.add('hidden');
+    }
+
+    async function submitEditProjectModal(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('editProjIdx').value, 10);
+      const p = SITE_DATA.projects[idx];
+      if (!p) return;
+
+      const btn = document.getElementById('saveEditProjBtn');
+      if (btn) btn.textContent = 'Saving...';
+      try {
+        const roleSel = document.getElementById('epRoleSelect').value;
+        const role = roleSel === '__custom__'
+          ? (document.getElementById('epRoleCustom').value.trim() || p.role)
+          : roleSel;
+
+        const langSel = document.getElementById('epLangSelect').value;
+        const language = langSel === '__custom__'
+          ? (document.getElementById('epLangCustom').value.trim() || p.language)
+          : langSel;
+
+        const newPoster = await compressImage(document.getElementById('epImageFile').files[0], 820, 0.72);
+        const addedStills = await compressMultipleImages(document.getElementById('epStillsFiles').files, 860, 0.7);
+        const addedBefores = await compressMultipleImages(document.getElementById('epBeforeFiles').files, 960, 0.74);
+        const addedAfters = await compressMultipleImages(document.getElementById('epAfterFiles').files, 960, 0.74);
+
+        p.title = document.getElementById('epTitle').value.trim() || p.title;
+        p.category = document.getElementById('epCategory').value;
+        p.role = role;
+        p.language = language;
+        p.fit = document.getElementById('epFit').value;
+        p.pos = document.getElementById('epPos').value;
+        p.videoUrl = document.getElementById('epVideoUrl').value.trim();
+        p.description = document.getElementById('epDesc').value.trim();
+        if (newPoster) p.image = newPoster;
+        if (!Array.isArray(p.stills)) p.stills = [];
+        if (addedStills.length) p.stills.push(...addedStills);
+        if (!p.image && p.stills.length) p.image = p.stills[0];
+
+        if (!Array.isArray(p.grabs)) p.grabs = getProjectGrabs(p);
+        if (addedBefores.length || addedAfters.length) {
+          const newPairs = pairBeforeAfterGrabs(addedBefores, addedAfters, p.grabs.length);
+          p.grabs.push(...newPairs);
+        }
+        p.beforeImg = p.grabs[0]?.beforeImg || '';
+        p.afterImg = p.grabs[0]?.afterImg || '';
+
+        closeEditProjectModal();
+        renderAllLists();
+        await saveAndPublish();
+      } finally {
+        if (btn) btn.textContent = 'Save Changes & Publish';
+      }
+    }
+
+    async function deleteProject(idx) {
+      SITE_DATA.projects.splice(idx, 1);
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function addTutorial(e) {
+      e.preventDefault();
+      if (!Array.isArray(SITE_DATA.tutorials)) SITE_DATA.tutorials = [];
+      const thumb = await compressImage(document.getElementById('tThumbFile').files[0], 820, 0.72);
+      SITE_DATA.tutorials.push({
+        title: document.getElementById('tTitle').value.trim(),
+        tag: document.getElementById('tTag').value.trim(),
+        url: document.getElementById('tUrl').value.trim(),
+        fit: document.getElementById('tFit').value,
+        thumbnail: thumb
+      });
+      e.target.reset();
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    function openEditTutorialModal(idx) {
+      const t = SITE_DATA.tutorials[idx];
+      if (!t) return;
+      document.getElementById('editTutIdx').value = idx;
+      document.getElementById('etTitle').value = t.title || '';
+      document.getElementById('etTag').value = t.tag || '';
+      document.getElementById('etFit').value = t.fit || 'cover';
+      document.getElementById('etUrl').value = t.url || '';
+      document.getElementById('etThumbFile').value = '';
+      document.getElementById('editTutorialModal').classList.remove('hidden');
+    }
+
+    function closeEditTutorialModal() {
+      document.getElementById('editTutorialModal').classList.add('hidden');
+    }
+
+    async function submitEditTutorialModal(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('editTutIdx').value, 10);
+      const t = SITE_DATA.tutorials[idx];
+      if (!t) return;
+
+      const newThumb = await compressImage(document.getElementById('etThumbFile').files[0], 820, 0.72);
+      t.title = document.getElementById('etTitle').value.trim() || t.title;
+      t.tag = document.getElementById('etTag').value.trim();
+      t.fit = document.getElementById('etFit').value;
+      t.url = document.getElementById('etUrl').value.trim() || t.url;
+      if (newThumb) t.thumbnail = newThumb;
+
+      closeEditTutorialModal();
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function deleteTutorial(idx) {
+      SITE_DATA.tutorials.splice(idx, 1);
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function updatePortrait(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      SITE_DATA.hero.portrait = await compressImage(file, 600, 0.76);
+      await saveAndPublish();
+    }
+
+    function saveGitHubConfig() {
+      const cfg = {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem('shyam_gh_sync_cfg', JSON.stringify(cfg));
+      showStatus('GitHub auto-sync settings saved!');
+    }
+
+    function loadGitHubConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('shyam_gh_sync_cfg') || '{}');
+        if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
+        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+        if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
+        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+      } catch (e) {}
+    }
+
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById('statusBanner');
+      el.textContent = msg;
+      el.className = isError
+        ? 'p-3.5 rounded-lg bg-red-600 text-white text-xs font-medium'
+        : 'p-3.5 rounded-lg bg-[#4A2C1D] text-white text-xs font-medium';
+      el.classList.remove('hidden');
+    }
+
+    async function saveAndPublish() {
+      SITE_DATA.hero = Object.assign({}, SITE_DATA.hero, {
+        headline: document.getElementById('hHeadline').value.trim() || SITE_DATA.hero.headline,
+        subtitle: document.getElementById('hSubtitle').value.trim() || SITE_DATA.hero.subtitle,
+        portraitSize: parseInt(document.getElementById('hPortraitSize').value, 10) || 120,
+        portraitFit: document.getElementById('hPortraitFit').value,
+        portraitPos: document.getElementById('hPortraitPos').value,
+        projectsCount: document.getElementById('hProjectsCount').value.trim(),
+        languagesCount: document.getElementById('hLanguagesCount').value.trim(),
+        languagesLabel: document.getElementById('hLanguagesLabel').value.trim(),
+        brandsCount: document.getElementById('hBrandsCount').value.trim(),
+        brandsLabel: document.getElementById('hBrandsLabel').value.trim(),
+        brandsText: document.getElementById('hBrandsText').value.trim(),
+        whatsapp: document.getElementById('hWhatsapp').value.trim() || SITE_DATA.hero.whatsapp,
+        instagram: document.getElementById('hInstagram').value.trim() || SITE_DATA.hero.instagram,
+        linkedin: document.getElementById('hLinkedin').value.trim() || SITE_DATA.hero.linkedin,
+        email: document.getElementById('hEmail').value.trim() || SITE_DATA.hero.email,
+        phone: document.getElementById('hPhone').value.trim() || SITE_DATA.hero.phone,
+        location: document.getElementById('hLocation').value.trim() || SITE_DATA.hero.location,
+        bio: document.getElementById('hBio').value.trim() || SITE_DATA.hero.bio
+      });
+
+      localStorage.setItem('shyam_wp_cms_data', JSON.stringify(SITE_DATA));
+
+      const cfg = JSON.parse(localStorage.getItem('shyam_gh_sync_cfg') || '{}');
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        showStatus('Saved locally! Connect GitHub once under "Personal Details & Sync" to auto-push to Vercel.');
+        return;
+      }
+
+      const btn = document.getElementById('savePublishBtn');
+      btn.textContent = 'Publishing...';
+      try {
+        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data/site-data.json`;
+        let sha = undefined;
+        const getRes = await fetch(apiUrl + `?ref=${encodeURIComponent(cfg.branch || 'main')}`, {
+          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const jsonStr = JSON.stringify(SITE_DATA, null, 2);
+        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: 'Update portfolio from dashboard',
+            content: contentB64,
+            branch: cfg.branch || 'main',
+            sha
+          })
+        });
+
+        if (!putRes.ok) throw new Error('GitHub API error ' + putRes.status);
+        showStatus('Published! Pushed to GitHub — Vercel will update your live site now.');
+      } catch (err) {
+        showStatus('Saved locally, but GitHub sync failed: ' + err.message, true);
+      } finally {
+        btn.textContent = 'Save & Publish';
+      }
+    }
+
+    if (sessionStorage.getItem('shyam_wp_logged_in') === '1') {
+      openDashboard();
+    }
+  </script>
+</body>
+</html>
