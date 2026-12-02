@@ -87,7 +87,7 @@
       "videoUrl": "",
       "fit": "contain",
       "pos": "center",
-      "stillFit": "cover",
+      "stillFit": "contain",
       "stillPos": "center",
       "grabFit": "cover",
       "grabPos": "center",
