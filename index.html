@@ -219,14 +219,7 @@
 
       <div id="categoryShowcaseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
 
-      <div id="categoryProjectsPanel" class="pt-4 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 wc-surface rounded-2xl p-4">
-          <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs" id="categoryFilterBar"></div>
-          <span id="activeCategoryCount" class="font-mono text-xs text-wcCoffee font-bold shrink-0">0 Projects</span>
-        </div>
-        <div id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
-      </div>
-    </section>
+          </section>
 
     <div class="wc-fade-divider"></div>
 
@@ -416,8 +409,6 @@
       renderLabSelector();
       renderLabView();
       renderCategoryShowcase();
-      renderCategoryFilterBar();
-      renderProjects();
       renderTutorials();
     }
 
@@ -617,8 +608,6 @@
 
     function filterCategory(cat) {
       activeCategory = cat;
-      renderCategoryFilterBar();
-      renderProjects();
     }
 
     function renderProjects() {

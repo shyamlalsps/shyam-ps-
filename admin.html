@@ -840,7 +840,10 @@
       document.getElementById('pCategory').innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       document.getElementById('adminCatChips').innerHTML = cats.map((c, i) => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] font-semibold text-[#2B1810]">
+          <span class="mono text-[10px] text-[#9C6B43]">#${i + 1}</span>
           ${esc(c)}
+          <button type="button" onclick="moveCategory(${i}, -1)" class="text-[#4A2C1D] hover:text-black font-bold" title="Move Category Higher Priority">▲</button>
+          <button type="button" onclick="moveCategory(${i}, 1)" class="text-[#4A2C1D] hover:text-black font-bold" title="Move Category Lower Priority">▼</button>
           <button type="button" onclick="renameCategory(${i})" class="text-[#9C6B43] hover:text-[#2B1810]" title="Rename Category">✎</button>
           <button type="button" onclick="deleteCategory(${i})" class="text-red-600 hover:text-red-800" title="Delete Category">✕</button>
         </span>
@@ -880,6 +883,10 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <span class="mono text-[11px] font-bold px-2 py-1 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] text-[#4A2C1D]">#${idx + 1}</span>
+              <button type="button" onclick="moveProject(${idx}, -1)" title="Move Higher Priority" class="px-2 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] hover:border-[#4A2C1D] font-bold text-[#2B1810]">▲</button>
+              <button type="button" onclick="moveProject(${idx}, 1)" title="Move Lower Priority" class="px-2 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] hover:border-[#4A2C1D] font-bold text-[#2B1810]">▼</button>
+              <button type="button" onclick="setProjectPriority(${idx})" title="Set Exact Priority Number" class="px-2 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#E6D8C9] hover:border-[#4A2C1D] font-semibold text-[#755848]">Rank</button>
               <button type="button" onclick="openEditProjectModal(${idx})" class="px-3 py-1.5 rounded-lg bg-[#FAF5EF] border border-[#9C6B43] text-[#2B1810] hover:bg-[#EFE4D7] font-bold">
                 ✎ Edit Details, Grabs &amp; Stills
               </button>
@@ -907,6 +914,38 @@
           </div>
         </div>
       `).join('') || '<p class="py-3 text-[#755848]">No tutorials added yet.</p>';
+    }
+
+    async function moveCategory(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= SITE_DATA.categories.length) return;
+      const tmp = SITE_DATA.categories[idx];
+      SITE_DATA.categories[idx] = SITE_DATA.categories[target];
+      SITE_DATA.categories[target] = tmp;
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function moveProject(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= SITE_DATA.projects.length) return;
+      const tmp = SITE_DATA.projects[idx];
+      SITE_DATA.projects[idx] = SITE_DATA.projects[target];
+      SITE_DATA.projects[target] = tmp;
+      renderAllLists();
+      await saveAndPublish();
+    }
+
+    async function setProjectPriority(idx) {
+      const total = SITE_DATA.projects.length;
+      const input = prompt(`Enter priority position (1 = highest priority, up to ${total}):`, String(idx + 1));
+      if (!input) return;
+      const target = Math.max(0, Math.min(total - 1, parseInt(input, 10) - 1));
+      if (isNaN(target) || target === idx) return;
+      const [moved] = SITE_DATA.projects.splice(idx, 1);
+      SITE_DATA.projects.splice(target, 0, moved);
+      renderAllLists();
+      await saveAndPublish();
     }
 
     async function addCategory(e) {
