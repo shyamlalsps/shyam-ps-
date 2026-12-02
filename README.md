@@ -1,6 +1,6 @@
-# Shyam P S Portfolio — Clean Reset v8 (GitHub + Vercel)
+# Shyam P S Portfolio — v10 (Multi Before+After At A Time + 4:5 Ratio & Fit Option)
 
-## Admin Access (`/admin` or `Shift + Ctrl + E`)
-- **Default Password:** `shyam2027` (Password-only pop-up with **Show/Hide** and **Reset Password**).
-- Inside the dashboard, click **↻ Reset All** anytime to wipe old cached entries cleanly.
-- Supports uploading **Multiple Before/After Grab Stills** (`multiple`) and **Multiple Project Stills** (`multiple`) with swipeable comparison and gallery views.
+## What's Included
+- **Multiple Before & After Grab Stills At A Time:** Select multiple Before and After images together in `/admin` (both when adding and editing projects), and swipe/compare them on the homepage Color Lab and project subpage.
+- **4:5 Ratio & Fit Option:** Cover pics and Before/After grabs use the `4:5` ratio with `Cover` or `Fit` (`contain`) and `Center / Top / Bottom` focus options so images fit cleanly without unwanted cropping.
+- **All Previous Features Preserved:** White & Coffee fading UI, `/admin` password login (`shyam2027` + Show/Hide + Reset Password), `Shift + Ctrl + E` shortcut, post-upload Edit Modal, multiple stills swipe gallery, tutorials, personal details, and GitHub 409 conflict retry.

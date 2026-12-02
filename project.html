@@ -271,6 +271,7 @@
         }
         document.title = `${proj.title} — SHYAM P S`;
         const fitCls = getFitClasses(proj.fit || 'cover', proj.pos || 'center');
+        const grabFitCls = getFitClasses(proj.grabFit || proj.fit || 'cover', proj.grabPos || proj.pos || 'center');
         activeProjGrabs = getProjectGrabs(proj);
         currentGrabIdx = 0;
 
@@ -329,9 +330,9 @@
                   </div>
                 ` : ''}
 
-                <div id="subLabBox" class="compare-box aspect-video rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
-                  <div id="subAfter" class="absolute inset-0">${firstGrab.afterImg ? `<img src="${esc(firstGrab.afterImg)}" alt="After" class="w-full h-full object-cover block" />` : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center text-white font-mono text-xs">After Grade</div>`}</div>
-                  <div id="subBefore" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);">${firstGrab.beforeImg ? `<img src="${esc(firstGrab.beforeImg)}" alt="Before" class="w-full h-full object-cover block" />` : `<div class="w-full h-full bg-wcCream flex items-center justify-center text-wcInk font-mono text-xs">Before Log</div>`}</div>
+                <div id="subLabBox" class="compare-box aspect-[4/5] max-w-md w-full mx-auto rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
+                  <div id="subAfter" class="absolute inset-0">${firstGrab.afterImg ? `<img src="${esc(firstGrab.afterImg)}" alt="After" class="w-full h-full ${grabFitCls} block" />` : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center text-white font-mono text-xs">After Grade</div>`}</div>
+                  <div id="subBefore" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);">${firstGrab.beforeImg ? `<img src="${esc(firstGrab.beforeImg)}" alt="Before" class="w-full h-full ${grabFitCls} block" />` : `<div class="w-full h-full bg-wcCream flex items-center justify-center text-wcInk font-mono text-xs">Before Log</div>`}</div>
                   <div id="subDiv" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white shadow pointer-events-none">
                     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-[#4A2C1D] to-[#9C6B43] text-white border border-white font-mono text-[10px] font-bold flex items-center justify-center shadow">⇆</div>
                   </div>

@@ -189,16 +189,33 @@
                 <p id="pStillsCountLabel" class="mono text-[11px] text-[#755848] mt-1">Hold Ctrl/Cmd or drag to select multiple stills together.</p>
               </div>
 
-              <!-- MULTIPLE BEFORE / AFTER GRAB STILLS -> AUTO FETCH INTO COLOR LAB & SWIPEABLE SUBPAGE -->
+              <!-- MULTIPLE BEFORE / AFTER GRAB STILLS (4:5 RATIO + FIT OPTION) -->
               <div class="p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D]">
-                <label class="block font-bold text-[#2B1810] mb-1">3A. Before Grab Stills (Multiple Raw Logs)</label>
+                <label class="block font-bold text-[#2B1810] mb-1">3A. Before Grab Stills (Select Multiple at Once — 4:5)</label>
                 <input id="pBeforeFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pBeforeFiles', 'pBeforeCountLabel')" class="w-full text-xs" />
-                <p id="pBeforeCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select 1 or multiple Before (Log) grab stills in order.</p>
+                <p id="pBeforeCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select 1 or multiple Before (Log) grab stills together.</p>
               </div>
               <div class="p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D]">
-                <label class="block font-bold text-[#2B1810] mb-1">3B. After Grab Stills (Multiple Final Grades)</label>
+                <label class="block font-bold text-[#2B1810] mb-1">3B. After Grab Stills (Select Multiple at Once — 4:5)</label>
                 <input id="pAfterFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pAfterFiles', 'pAfterCountLabel')" class="w-full text-xs" />
-                <p id="pAfterCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select matching After (Grade) grab stills in the same order.</p>
+                <p id="pAfterCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select matching After (Grade) grab stills together.</p>
+              </div>
+              <div class="sm:col-span-2 grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold mb-1">4:5 Grab Fit Option</label>
+                  <select id="pGrabFit" class="w-full px-2.5 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                    <option value="cover">Cover (Fill 4:5)</option>
+                    <option value="contain">Fit (Show Full Image Inside 4:5)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">4:5 Grab Focus</label>
+                  <select id="pGrabPos" class="w-full px-2.5 py-2 rounded bg-[#FAF5EF] border border-[#E6D8C9]">
+                    <option value="center">Center</option>
+                    <option value="top">Top</option>
+                    <option value="bottom">Bottom</option>
+                  </select>
+                </div>
               </div>
 
               <div class="sm:col-span-2">
@@ -454,7 +471,7 @@
         </div>
 
         <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#4A2C1D] space-y-2.5">
-          <label class="block font-bold text-[#2B1810]">Add More Before / After Grab Stills (Select Multiple Files at Once)</label>
+          <label class="block font-bold text-[#2B1810]">Add More Before / After Grab Stills (Select Multiple Files at Once — 4:5)</label>
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <span class="block font-semibold mb-1">Before Grab Stills (Raw Log)</span>
@@ -465,6 +482,21 @@
               <span class="block font-semibold mb-1">After Grab Stills (Final Grade)</span>
               <input id="epAfterFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('epAfterFiles', 'epAfterCountLabel')" class="w-full text-xs" />
               <p id="epAfterCountLabel" class="mono text-[10px] text-[#755848] mt-1">Select matching After images</p>
+            </div>
+            <div>
+              <span class="block font-semibold mb-1">4:5 Grab Fit Option</span>
+              <select id="epGrabFit" class="w-full px-2.5 py-2 rounded bg-white border border-[#E6D8C9]">
+                <option value="cover">Cover (Fill 4:5)</option>
+                <option value="contain">Fit (Show Full Image Inside 4:5)</option>
+              </select>
+            </div>
+            <div>
+              <span class="block font-semibold mb-1">4:5 Grab Focus</span>
+              <select id="epGrabPos" class="w-full px-2.5 py-2 rounded bg-white border border-[#E6D8C9]">
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+              </select>
             </div>
           </div>
           <div id="epExistingGrabsGrid" class="flex flex-wrap gap-2 pt-1"></div>
@@ -903,6 +935,8 @@
           videoUrl: document.getElementById('pVideoUrl').value.trim(),
           fit: document.getElementById('pFit').value,
           pos: document.getElementById('pPos').value,
+          grabFit: document.getElementById('pGrabFit').value,
+          grabPos: document.getElementById('pGrabPos').value,
           image: imgData || (stillsArr[0] || ''),
           stills: stillsArr,
           grabs: grabsArr,
@@ -1000,6 +1034,8 @@
 
       document.getElementById('epFit').value = p.fit || 'cover';
       document.getElementById('epPos').value = p.pos || 'center';
+      document.getElementById('epGrabFit').value = p.grabFit || p.fit || 'cover';
+      document.getElementById('epGrabPos').value = p.grabPos || p.pos || 'center';
       document.getElementById('epVideoUrl').value = p.videoUrl || '';
       document.getElementById('epDesc').value = p.description || '';
       document.getElementById('epImageFile').value = '';
@@ -1046,6 +1082,8 @@
         p.language = language;
         p.fit = document.getElementById('epFit').value;
         p.pos = document.getElementById('epPos').value;
+        p.grabFit = document.getElementById('epGrabFit').value;
+        p.grabPos = document.getElementById('epGrabPos').value;
         p.videoUrl = document.getElementById('epVideoUrl').value.trim();
         p.description = document.getElementById('epDesc').value.trim();
         if (newPoster) p.image = newPoster;
@@ -1168,6 +1206,70 @@
       el.classList.remove('hidden');
     }
 
+    let isPublishingToGitHub = false;
+    let pendingPublishAgain = false;
+
+    async function pushSiteDataToGitHubWithRetry(cfg, jsonStr, maxRetries = 4) {
+      const branch = cfg.branch || 'main';
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/data/site-data.json`;
+      const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        let sha = undefined;
+        // Bypass browser/GitHub CDN cache using cache: 'no-store' and unique timestamp
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json'
+          }
+        });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error(`GitHub read error (${getRes.status})`);
+        }
+
+        const bodyPayload = {
+          message: `Update portfolio from dashboard (${new Date().toISOString()})`,
+          content: contentB64,
+          branch
+        };
+        if (sha) bodyPayload.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(bodyPayload)
+        });
+
+        if (putRes.ok) {
+          return true;
+        }
+
+        // Automatically recover from 409 Conflict (stale SHA or concurrent commit)
+        if (putRes.status === 409 || putRes.status === 422) {
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 450 * attempt));
+            continue;
+          }
+        }
+
+        let errDetail = '';
+        try {
+          const errJson = await putRes.json();
+          if (errJson && errJson.message) errDetail = ': ' + errJson.message;
+        } catch (e) {}
+        throw new Error(`GitHub API error ${putRes.status}${errDetail}`);
+      }
+    }
+
     async function saveAndPublish() {
       SITE_DATA.hero = Object.assign({}, SITE_DATA.hero, {
         headline: document.getElementById('hHeadline').value.trim() || SITE_DATA.hero.headline,
@@ -1198,43 +1300,28 @@
         return;
       }
 
+      if (isPublishingToGitHub) {
+        pendingPublishAgain = true;
+        return;
+      }
+
+      isPublishingToGitHub = true;
       const btn = document.getElementById('savePublishBtn');
-      btn.textContent = 'Publishing...';
+      if (btn) btn.textContent = 'Publishing...';
+
       try {
-        const apiUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data/site-data.json`;
-        let sha = undefined;
-        const getRes = await fetch(apiUrl + `?ref=${encodeURIComponent(cfg.branch || 'main')}`, {
-          headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
-        });
-        if (getRes.ok) {
-          const existing = await getRes.json();
-          sha = existing.sha;
-        }
+        do {
+          pendingPublishAgain = false;
+          const jsonStr = JSON.stringify(SITE_DATA, null, 2);
+          await pushSiteDataToGitHubWithRetry(cfg, jsonStr, 4);
+        } while (pendingPublishAgain);
 
-        const jsonStr = JSON.stringify(SITE_DATA, null, 2);
-        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
-
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${cfg.token}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: 'Update portfolio from dashboard',
-            content: contentB64,
-            branch: cfg.branch || 'main',
-            sha
-          })
-        });
-
-        if (!putRes.ok) throw new Error('GitHub API error ' + putRes.status);
-        showStatus('Published! Pushed to GitHub — Vercel will update your live site now.');
+        showStatus('Published! Pushed to GitHub without conflicts — Vercel will update your live site now.');
       } catch (err) {
         showStatus('Saved locally, but GitHub sync failed: ' + err.message, true);
       } finally {
-        btn.textContent = 'Save & Publish';
+        isPublishingToGitHub = false;
+        if (btn) btn.textContent = 'Save & Publish';
       }
     }
 
