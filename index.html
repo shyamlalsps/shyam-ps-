@@ -181,6 +181,7 @@
         <div id="labFrameBar" class="flex items-center justify-between gap-2">
           <div id="labFrameTabs" class="flex flex-wrap items-center gap-1.5"></div>
           <div id="labGrabArrows" class="hidden flex items-center gap-1 shrink-0 font-mono text-xs">
+            <button type="button" id="autoSwipeLeftGrabsBtn" onclick="toggleAutoSwipeLeftGrabs()" class="px-2 py-1 rounded-lg bg-wcCream border border-wcSand hover:border-wcCoffee text-[10px] font-bold text-wcCoffee">Auto Swipe Left: ON</button>
             <button type="button" onclick="stepLabGrab(-1)" aria-label="Previous grab" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee font-bold">‹ Prev</button>
             <button type="button" onclick="stepLabGrab(1)" aria-label="Next grab" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee font-bold">Next ›</button>
           </div>
@@ -759,7 +760,42 @@ ${msg}`);
       });
     })();
 
+    let autoSwipeLeftGrabsTimer = null;
+    let autoSwipeLeftGrabsActive = true;
+
+    function runAutoSwipeLeftGrab() {
+      if (!autoSwipeLeftGrabsActive || !SITE_DATA) return;
+      const clips = getAllLabClips();
+      if (!clips.length) return;
+      const curItem = clips[activeLabIdx] || clips[0];
+      const grabs = (curItem && curItem.grabs) || [];
+      if (grabs.length > 1) {
+        activeGrabIdx = (activeGrabIdx - 1 + grabs.length) % grabs.length;
+        renderLabView();
+      } else if (clips.length > 1) {
+        activeLabIdx = (activeLabIdx - 1 + clips.length) % clips.length;
+        activeGrabIdx = 0;
+        renderLabSelector();
+        renderLabView();
+      }
+    }
+
+    function startAutoSwipeLeftGrabsLoop() {
+      clearInterval(autoSwipeLeftGrabsTimer);
+      if (!autoSwipeLeftGrabsActive) return;
+      autoSwipeLeftGrabsTimer = setInterval(runAutoSwipeLeftGrab, 3200);
+    }
+
+    function toggleAutoSwipeLeftGrabs() {
+      autoSwipeLeftGrabsActive = !autoSwipeLeftGrabsActive;
+      const btn = document.getElementById('autoSwipeLeftGrabsBtn');
+      if (btn) btn.textContent = `Auto Swipe Left: ${autoSwipeLeftGrabsActive ? 'ON' : 'OFF'}`;
+      if (autoSwipeLeftGrabsActive) startAutoSwipeLeftGrabsLoop();
+      else clearInterval(autoSwipeLeftGrabsTimer);
+    }
+
     initPublicSite();
+    startAutoSwipeLeftGrabsLoop();
   </script>
 </body>
 </html>

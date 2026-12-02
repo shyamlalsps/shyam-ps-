@@ -220,8 +220,17 @@
 
     let currentSlide = 0;
     let totalSlides = 0;
+    let autoSwipeStillsTimer = null;
+    let autoSwipeStillsEnabled = true;
 
-    function goToStillSlide(index) {
+    function applyLiveStillsFit(fitVal) {
+      const cls = getFitClasses(fitVal, 'center');
+      document.querySelectorAll('.still-gallery-img').forEach(img => {
+        img.className = `still-gallery-img w-full max-h-[75vh] ${cls} mx-auto block`;
+      });
+    }
+
+    function goToStillSlide(index, fromCoverSelect = false) {
       if (totalSlides <= 0) return;
       currentSlide = (index + totalSlides) % totalSlides;
       const track = document.getElementById('stillsTrack');
@@ -234,6 +243,30 @@
         btn.classList.toggle('ring-wcCoffee', idx === currentSlide);
         btn.classList.toggle('opacity-60', idx !== currentSlide);
       });
+      // When cover is selected (index 0), smoothly auto-swipe right into the stills
+      if (fromCoverSelect && totalSlides > 1 && autoSwipeStillsEnabled) {
+        clearTimeout(autoSwipeStillsTimer);
+        autoSwipeStillsTimer = setTimeout(() => {
+          goToStillSlide((currentSlide + 1) % totalSlides, false);
+        }, 900);
+      }
+    }
+
+    function startAutoSwipeStillsLoop() {
+      clearInterval(autoSwipeStillsTimer);
+      if (!autoSwipeStillsEnabled || totalSlides <= 1) return;
+      autoSwipeStillsTimer = setInterval(() => {
+        // Swipe right (advance forward through stills)
+        goToStillSlide((currentSlide + 1) % totalSlides, false);
+      }, 2800);
+    }
+
+    function toggleAutoSwipeStills() {
+      autoSwipeStillsEnabled = !autoSwipeStillsEnabled;
+      const btn = document.getElementById('autoSwipeRightBtn');
+      if (btn) btn.textContent = `Auto Swipe Right: ${autoSwipeStillsEnabled ? 'ON' : 'OFF'}`;
+      if (autoSwipeStillsEnabled) startAutoSwipeStillsLoop();
+      else clearInterval(autoSwipeStillsTimer);
     }
 
     function initStillsSwipe() {
@@ -357,19 +390,28 @@
 
             ${galleryItems.length ? `
               <div class="wc-surface rounded-2xl p-5 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 class="font-display text-xl font-bold text-wcInk">Cover &amp; Project Stills</h2>
-                    <p class="font-mono text-[11px] text-wcMuted">Swipe left/right or click arrows to browse stills</p>
+                    <p class="font-mono text-[11px] text-wcMuted">Swipe left/right, auto-swipe right on cover select, or adjust still fit</p>
                   </div>
-                  <span id="stillsCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-mono text-xs font-bold text-wcCoffee">1 / ${galleryItems.length}</span>
+                  <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                    <select id="stillsFitSelect" onchange="applyLiveStillsFit(this.value)" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand text-wcInk text-[11px] font-semibold">
+                      <option value="cover" ${(proj.stillFit || proj.fit || 'cover') === 'cover' ? 'selected' : ''}>Still Fit: Cover</option>
+                      <option value="contain" ${(proj.stillFit || proj.fit) === 'contain' ? 'selected' : ''}>Still Fit: Full Fit</option>
+                    </select>
+                    <button type="button" id="autoSwipeRightBtn" onclick="toggleAutoSwipeStills()" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee text-[11px] font-bold text-wcCoffee">
+                      Auto Swipe Right: ON
+                    </button>
+                    <span id="stillsCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-bold text-wcCoffee">1 / ${galleryItems.length}</span>
+                  </div>
                 </div>
 
                 <div id="stillsViewport" class="relative overflow-hidden rounded-2xl border border-wcSand bg-wcCream">
                   <div id="stillsTrack" class="stills-track">
                     ${galleryItems.map(item => `
                       <div class="stills-slide relative">
-                        <img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" class="w-full max-h-[75vh] ${fitCls} mx-auto block" />
+                        <img src="${esc(item.src)}" alt="${esc(item.label)}" loading="lazy" decoding="async" class="still-gallery-img w-full max-h-[75vh] ${getFitClasses(proj.stillFit || proj.fit || 'cover', proj.stillPos || proj.pos || 'center')} mx-auto block" />
                         <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 border border-wcSand font-mono text-[10px] font-bold uppercase text-wcCoffee">${esc(item.label)}</span>
                       </div>
                     `).join('')}
@@ -384,7 +426,7 @@
                 ${galleryItems.length > 1 ? `
                   <div class="flex gap-2 overflow-x-auto pb-1">
                     ${galleryItems.map((item, idx) => `
-                      <button type="button" data-thumb-idx="${idx}" onclick="goToStillSlide(${idx})" class="shrink-0 w-16 h-20 rounded-lg overflow-hidden border border-wcSand bg-white transition ${idx === 0 ? 'ring-2 ring-wcCoffee' : 'opacity-60 hover:opacity-100'}">
+                      <button type="button" data-thumb-idx="${idx}" onclick="goToStillSlide(${idx}, ${idx === 0})" class="shrink-0 w-16 h-20 rounded-lg overflow-hidden border border-wcSand bg-white transition ${idx === 0 ? 'ring-2 ring-wcCoffee' : 'opacity-60 hover:opacity-100'}">
                         <img src="${esc(item.src)}" alt="${esc(item.label)}" class="w-full h-full object-cover block" />
                       </button>
                     `).join('')}
@@ -402,7 +444,7 @@
           </div>
         `;
         if (activeProjGrabs.length) bindGrabSliderAndSwipe();
-        if (galleryItems.length > 1) initStillsSwipe();
+        if (galleryItems.length > 1) { initStillsSwipe(); startAutoSwipeStillsLoop(); }
         return;
       }
 
