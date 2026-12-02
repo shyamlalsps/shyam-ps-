@@ -186,7 +186,7 @@
           </div>
         </div>
 
-        <div id="labViewport" role="slider" tabindex="0" aria-label="Before and after grade comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" class="compare-box aspect-[4/5] max-w-md w-full mx-auto rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
+        <div id="labViewport" role="slider" tabindex="0" aria-label="Before and after grade comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" class="compare-box aspect-video w-full rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
           <div id="labAfterWrap" class="absolute inset-0"></div>
           <div id="labBeforeWrap" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);"></div>
           <div id="labDivider" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white shadow pointer-events-none">
@@ -330,15 +330,21 @@
 
     function getAllLabClips() {
       const clips = [];
-      (SITE_DATA.projects || []).forEach(p => {
+      const cats = SITE_DATA.categories || [];
+      const orderedProjects = [...(SITE_DATA.projects || [])].sort((a, b) => {
+        const ia = cats.indexOf(a.category);
+        const ib = cats.indexOf(b.category);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+      orderedProjects.forEach(p => {
         const grabs = getProjectGrabs(p);
         if (grabs.length) {
           clips.push({
             projectId: p.id,
-            title: p.title,
+            title: `${p.title} (${p.category || 'Work'})`,
             badge: (p.category || 'PROJECT').toUpperCase(),
-            fit: p.grabFit || p.fit || 'cover',
-            pos: p.grabPos || p.pos || 'center',
+            fit: p.grabFit || 'cover',
+            pos: p.grabPos || 'center',
             grabs
           });
         }

@@ -330,7 +330,7 @@
                   </div>
                 ` : ''}
 
-                <div id="subLabBox" class="compare-box aspect-[4/5] max-w-md w-full mx-auto rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
+                <div id="subLabBox" class="compare-box aspect-video w-full rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
                   <div id="subAfter" class="absolute inset-0">${firstGrab.afterImg ? `<img src="${esc(firstGrab.afterImg)}" alt="After" class="w-full h-full ${grabFitCls} block" />` : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center text-white font-mono text-xs">After Grade</div>`}</div>
                   <div id="subBefore" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);">${firstGrab.beforeImg ? `<img src="${esc(firstGrab.beforeImg)}" alt="Before" class="w-full h-full ${grabFitCls} block" />` : `<div class="w-full h-full bg-wcCream flex items-center justify-center text-wcInk font-mono text-xs">Before Log</div>`}</div>
                   <div id="subDiv" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white shadow pointer-events-none">
@@ -410,6 +410,26 @@
             </div>
           </div>
 
+          <div id="catGrabsSection" class="hidden wc-surface rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-wcSand pb-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase font-bold text-wcLatte">CATEGORY COLOR LAB</span>
+                <h2 id="catGrabTitle" class="font-display text-xl font-bold text-wcInk">Before / After Grabs</h2>
+              </div>
+              <span id="catGrabCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-mono text-xs font-bold text-wcCoffee">1 / 1</span>
+            </div>
+            <div id="catGrabTabs" class="flex flex-wrap gap-1.5"></div>
+            <div id="catGrabBox" class="compare-box aspect-video w-full rounded-xl bg-wcCream border border-wcSand cursor-ew-resize">
+              <div id="catGrabAfter" class="absolute inset-0"></div>
+              <div id="catGrabBefore" class="absolute inset-0" style="clip-path: inset(0 50% 0 0);"></div>
+              <div id="catGrabDiv" class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white shadow pointer-events-none">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gradient-to-br from-[#4A2C1D] to-[#9C6B43] text-white border border-white font-mono text-[10px] font-bold flex items-center justify-center shadow">⇆</div>
+              </div>
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white/90 border border-wcSand text-wcInk font-mono text-[10px] font-semibold uppercase pointer-events-none">Before (Log)</span>
+              <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold uppercase pointer-events-none">After (Grade)</span>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             ${catProjects.length ? catProjects.map(p => {
               const fitCls = getFitClasses(p.fit || 'cover', p.pos || 'center');
@@ -453,6 +473,74 @@
         window.location.href = './admin.html';
       }
     });
+
+    function initCategoryGrabs(catProjects) {
+      const allCatGrabs = [];
+      catProjects.forEach(p => {
+        const gList = getProjectGrabs(p);
+        gList.forEach((g, idx) => {
+          allCatGrabs.push({
+            label: `${p.title} • ${g.label || ('Grab 0' + (idx + 1))}`,
+            beforeImg: g.beforeImg || '',
+            afterImg: g.afterImg || '',
+            fitCls: getFitClasses(p.grabFit || 'cover', p.grabPos || 'center')
+          });
+        });
+      });
+      const sec = document.getElementById('catGrabsSection');
+      if (!sec || !allCatGrabs.length) return;
+      sec.classList.remove('hidden');
+
+      let idx = 0;
+      const renderCatGrab = i => {
+        idx = (i + allCatGrabs.length) % allCatGrabs.length;
+        const cur = allCatGrabs[idx];
+        document.getElementById('catGrabTitle').textContent = cur.label;
+        document.getElementById('catGrabCounter').textContent = `${idx + 1} / ${allCatGrabs.length}`;
+        document.getElementById('catGrabBefore').innerHTML = cur.beforeImg
+          ? `<img src="${esc(cur.beforeImg)}" alt="Before" class="w-full h-full ${cur.fitCls} block" />`
+          : `<div class="w-full h-full bg-wcCream flex items-center justify-center font-mono text-xs text-wcInk">Before Log</div>`;
+        document.getElementById('catGrabAfter').innerHTML = cur.afterImg
+          ? `<img src="${esc(cur.afterImg)}" alt="After" class="w-full h-full ${cur.fitCls} block" />`
+          : `<div class="w-full h-full bg-gradient-to-br from-[#5A3623] to-[#24130C] flex items-center justify-center font-mono text-xs text-white">After Grade</div>`;
+        const tabs = document.getElementById('catGrabTabs');
+        if (tabs && allCatGrabs.length > 1) {
+          tabs.innerHTML = allCatGrabs.map((item, tIdx) => `
+            <button type="button" data-cat-grab-idx="${tIdx}" class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold uppercase ${tIdx === idx ? 'bg-gradient-to-r from-[#3D2216] to-[#7A4B32] text-white' : 'bg-white border border-wcSand text-wcInk hover:border-wcCoffee'}">
+              ${esc(item.label)}
+            </button>
+          `).join('');
+          tabs.querySelectorAll('[data-cat-grab-idx]').forEach(btn => {
+            btn.addEventListener('click', () => renderCatGrab(parseInt(btn.getAttribute('data-cat-grab-idx'), 10)));
+          });
+        }
+      };
+
+      renderCatGrab(0);
+      bindSlider('catGrabBox', 'catGrabBefore', 'catGrabDiv');
+    }
+
+    const origInitSubpage = initSubpage;
+    initSubpage = async function() {
+      await origInitSubpage();
+      const params = new URLSearchParams(window.location.search);
+      if (!params.get('id')) {
+        let data = null;
+        try {
+          const res = await fetch('./data/site-data.json?v=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) data = await res.json();
+        } catch (e) {}
+        if (!data) {
+          const c = localStorage.getItem('shyam_wp_cms_data');
+          if (c) { try { data = JSON.parse(c); } catch (e) {} }
+        }
+        if (data) {
+          const catName = params.get('cat') || (data.categories && data.categories[0]) || 'Projects';
+          const catProjects = (data.projects || []).filter(p => p.category === catName);
+          initCategoryGrabs(catProjects);
+        }
+      }
+    };
 
     initSubpage();
   </script>
