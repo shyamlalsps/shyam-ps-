@@ -125,7 +125,7 @@
       "language": "Malayalam",
       "description": "",
       "videoUrl": "",
-      "fit": "contain",
+      "fit": "cover",
       "pos": "center",
       "stillFit": "cover",
       "stillPos": "center",
