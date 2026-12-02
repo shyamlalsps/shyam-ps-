@@ -173,6 +173,18 @@
           btn.className = 'px-3 py-1 rounded-lg font-mono text-[11px] font-bold uppercase bg-white border border-wcSand text-wcInk hover:border-wcCoffee';
         }
       });
+      const dotsEl = document.getElementById('subGrabDots');
+      if (dotsEl) {
+        if (activeProjGrabs.length > 1) {
+          dotsEl.innerHTML = activeProjGrabs.map((g, idx) => `
+            <button type="button" onclick="selectSubGrab(${idx})" aria-label="Go to ${esc(g.label || ('Grab ' + (idx + 1)))}" class="h-2.5 rounded-full transition-all ${
+              idx === currentGrabIdx ? 'w-6 bg-wcCoffee' : 'w-2.5 bg-wcSand hover:bg-wcLatte'
+            }"></button>
+          `).join('');
+        } else {
+          dotsEl.innerHTML = '';
+        }
+      }
     }
 
     function bindGrabSliderAndSwipe() {
@@ -339,6 +351,7 @@
                   <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white/90 border border-wcSand text-wcInk font-mono text-[10px] font-semibold uppercase pointer-events-none">Before (Log)</span>
                   <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold uppercase pointer-events-none">After (Grade)</span>
                 </div>
+                <div id="subGrabDots" class="flex items-center justify-center gap-2 pt-1"></div>
               </div>
             ` : ''}
 
@@ -428,6 +441,7 @@
               <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white/90 border border-wcSand text-wcInk font-mono text-[10px] font-semibold uppercase pointer-events-none">Before (Log)</span>
               <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold uppercase pointer-events-none">After (Grade)</span>
             </div>
+            <div id="catGrabDots" class="flex items-center justify-center gap-2 pt-1"></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -513,6 +527,21 @@
           tabs.querySelectorAll('[data-cat-grab-idx]').forEach(btn => {
             btn.addEventListener('click', () => renderCatGrab(parseInt(btn.getAttribute('data-cat-grab-idx'), 10)));
           });
+        }
+        const catDots = document.getElementById('catGrabDots');
+        if (catDots) {
+          if (allCatGrabs.length > 1) {
+            catDots.innerHTML = allCatGrabs.map((item, dIdx) => `
+              <button type="button" data-cat-dot-idx="${dIdx}" aria-label="Grab ${dIdx + 1}" class="h-2.5 rounded-full transition-all ${
+                dIdx === idx ? 'w-6 bg-wcCoffee' : 'w-2.5 bg-wcSand hover:bg-wcLatte'
+              }"></button>
+            `).join('');
+            catDots.querySelectorAll('[data-cat-dot-idx]').forEach(btn => {
+              btn.addEventListener('click', () => renderCatGrab(parseInt(btn.getAttribute('data-cat-dot-idx'), 10)));
+            });
+          } else {
+            catDots.innerHTML = '';
+          }
         }
       };
 

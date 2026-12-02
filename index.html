@@ -196,6 +196,9 @@
           <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded bg-wcCoffee text-white font-mono text-[10px] font-bold uppercase pointer-events-none">After (Grade)</span>
         </div>
 
+        <!-- Dot Indicators for Multiple Grabs -->
+        <div id="labDotsRow" class="flex items-center justify-center gap-2 pt-1"></div>
+
         <div class="flex items-center justify-between font-mono text-[11px] text-wcMuted pt-0.5">
           <span id="labShotCaption">Drag slider to compare Before Log vs. After Grade</span>
           <a id="labOpenProjectSubpageBtn" href="./project.html" class="font-bold uppercase text-wcCoffee hover:underline">Open Project →</a>
@@ -503,9 +506,10 @@
       const capEl = document.getElementById('labShotCaption');
       if (capEl) capEl.textContent = `${item.title} (${grab.label} of ${grabs.length}) • Drag slider to compare`;
 
-      // Render multi-grab tabs & Prev/Next buttons
+      // Render multi-grab tabs, Prev/Next buttons & bottom Dot indicators
       const tabsEl = document.getElementById('labFrameTabs');
       const arrowsEl = document.getElementById('labGrabArrows');
+      const dotsEl = document.getElementById('labDotsRow');
       if (tabsEl && arrowsEl) {
         if (grabs.length > 1) {
           arrowsEl.classList.remove('hidden');
@@ -521,6 +525,19 @@
         } else {
           arrowsEl.classList.add('hidden');
           tabsEl.innerHTML = '';
+        }
+      }
+      if (dotsEl) {
+        if (grabs.length > 1) {
+          dotsEl.innerHTML = grabs.map((g, idx) => `
+            <button type="button" onclick="selectLabGrab(${idx})" aria-label="Go to ${esc(g.label || ('Grab ' + (idx + 1)))}" title="${esc(g.label || ('Grab ' + (idx + 1)))}" class="h-2.5 rounded-full transition-all ${
+              idx === activeGrabIdx
+                ? 'w-6 bg-wcCoffee'
+                : 'w-2.5 bg-wcSand hover:bg-wcLatte'
+            }"></button>
+          `).join('');
+        } else {
+          dotsEl.innerHTML = '';
         }
       }
 
@@ -730,6 +747,17 @@ ${msg}`);
         window.location.href = './admin.html';
       }
     });
+
+    (function () {
+      const bar = document.getElementById('labFrameBar');
+      if (!bar) return;
+      let sx = 0, dx = 0;
+      bar.addEventListener('touchstart', e => { sx = e.touches[0].clientX; dx = 0; }, { passive: true });
+      bar.addEventListener('touchmove', e => { dx = e.touches[0].clientX - sx; }, { passive: true });
+      bar.addEventListener('touchend', () => {
+        if (Math.abs(dx) > 36) stepLabGrab(dx < 0 ? 1 : -1);
+      });
+    })();
 
     initPublicSite();
   </script>
