@@ -395,16 +395,7 @@
                     <h2 class="font-display text-xl font-bold text-wcInk">Cover &amp; Project Stills</h2>
                     <p class="font-mono text-[11px] text-wcMuted">Swipe left/right, auto-swipe right on cover select, or adjust still fit</p>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-                    <select id="stillsFitSelect" onchange="applyLiveStillsFit(this.value)" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand text-wcInk text-[11px] font-semibold">
-                      <option value="cover" ${(proj.stillFit || proj.fit || 'cover') === 'cover' ? 'selected' : ''}>Still Fit: Cover</option>
-                      <option value="contain" ${(proj.stillFit || proj.fit) === 'contain' ? 'selected' : ''}>Still Fit: Full Fit</option>
-                    </select>
-                    <button type="button" id="autoSwipeRightBtn" onclick="toggleAutoSwipeStills()" class="px-2.5 py-1 rounded-lg bg-white border border-wcSand hover:border-wcCoffee text-[11px] font-bold text-wcCoffee">
-                      Auto Swipe Right: ON
-                    </button>
-                    <span id="stillsCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-bold text-wcCoffee">1 / ${galleryItems.length}</span>
-                  </div>
+                  <span id="stillsCounter" class="px-3 py-1 rounded-full bg-white border border-wcSand font-mono text-xs font-bold text-wcCoffee">1 / ${galleryItems.length}</span>
                 </div>
 
                 <div id="stillsViewport" class="relative overflow-hidden rounded-2xl border border-wcSand bg-wcCream">

@@ -183,10 +183,29 @@
               </div>
 
               <!-- MULTIPLE PROJECT STILLS -->
-              <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#9C6B43]">
-                <label class="block font-bold text-[#2B1810] mb-1">2. Project Stills Gallery (Select Multiple Stills at Once — Swipeable)</label>
-                <input id="pStillsFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pStillsFiles', 'pStillsCountLabel')" class="w-full text-xs" />
-                <p id="pStillsCountLabel" class="mono text-[11px] text-[#755848] mt-1">Hold Ctrl/Cmd or drag to select multiple stills together.</p>
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAF5EF] border border-dashed border-[#9C6B43] space-y-2.5">
+                <div>
+                  <label class="block font-bold text-[#2B1810] mb-1">2. Project Stills Gallery (Select Multiple Stills at Once — Swipeable)</label>
+                  <input id="pStillsFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('pStillsFiles', 'pStillsCountLabel')" class="w-full text-xs" />
+                  <p id="pStillsCountLabel" class="mono text-[11px] text-[#755848] mt-1">Hold Ctrl/Cmd or drag to select multiple stills together.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="block font-semibold mb-1">Stills Fit (Admin Only)</label>
+                    <select id="pStillFit" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#E6D8C9]">
+                      <option value="cover">Cover (Fill Gallery)</option>
+                      <option value="contain">Full Fit (Show Entire Still)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold mb-1">Stills Focus (Admin Only)</label>
+                    <select id="pStillPos" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#E6D8C9]">
+                      <option value="center">Center</option>
+                      <option value="top">Top</option>
+                      <option value="bottom">Bottom</option>
+                    </select>
+                  </div>
+                </div>
               </div>
 
               <!-- MULTIPLE BEFORE / AFTER GRAB STILLS (4:5 RATIO + FIT OPTION) -->
@@ -467,6 +486,23 @@
           <label class="block font-bold text-[#2B1810]">Add More Stills to Swipe Gallery (Select Multiple Files at Once)</label>
           <input id="epStillsFiles" type="file" accept="image/*" multiple onchange="previewSelectedCount('epStillsFiles', 'epStillsCountLabel')" class="w-full text-xs" />
           <p id="epStillsCountLabel" class="mono text-[11px] text-[#755848]">Select multiple images to append to this project's swipeable stills.</p>
+          <div class="grid sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <span class="block font-semibold mb-1">Stills Fit (Admin Only)</span>
+              <select id="epStillFit" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#E6D8C9]">
+                <option value="cover">Cover (Fill Gallery)</option>
+                <option value="contain">Full Fit (Show Entire Still)</option>
+              </select>
+            </div>
+            <div>
+              <span class="block font-semibold mb-1">Stills Focus (Admin Only)</span>
+              <select id="epStillPos" class="w-full px-2.5 py-1.5 rounded bg-white border border-[#E6D8C9]">
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+              </select>
+            </div>
+          </div>
           <div id="epExistingStillsGrid" class="flex flex-wrap gap-2 pt-1"></div>
         </div>
 
@@ -935,6 +971,8 @@
           videoUrl: document.getElementById('pVideoUrl').value.trim(),
           fit: document.getElementById('pFit').value,
           pos: document.getElementById('pPos').value,
+          stillFit: document.getElementById('pStillFit').value,
+          stillPos: document.getElementById('pStillPos').value,
           grabFit: document.getElementById('pGrabFit').value,
           grabPos: document.getElementById('pGrabPos').value,
           image: imgData || (stillsArr[0] || ''),
@@ -1034,6 +1072,8 @@
 
       document.getElementById('epFit').value = p.fit || 'cover';
       document.getElementById('epPos').value = p.pos || 'center';
+      document.getElementById('epStillFit').value = p.stillFit || p.fit || 'cover';
+      document.getElementById('epStillPos').value = p.stillPos || p.pos || 'center';
       document.getElementById('epGrabFit').value = p.grabFit || p.fit || 'cover';
       document.getElementById('epGrabPos').value = p.grabPos || p.pos || 'center';
       document.getElementById('epVideoUrl').value = p.videoUrl || '';
@@ -1082,6 +1122,8 @@
         p.language = language;
         p.fit = document.getElementById('epFit').value;
         p.pos = document.getElementById('epPos').value;
+        p.stillFit = document.getElementById('epStillFit').value;
+        p.stillPos = document.getElementById('epStillPos').value;
         p.grabFit = document.getElementById('epGrabFit').value;
         p.grabPos = document.getElementById('epGrabPos').value;
         p.videoUrl = document.getElementById('epVideoUrl').value.trim();
