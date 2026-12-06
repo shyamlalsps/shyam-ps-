@@ -45,7 +45,7 @@
       "language": "Malayalam",
       "description": "",
       "videoUrl": "",
-      "fit": "cover",
+      "fit": "contain",
       "pos": "center",
       "stillFit": "cover",
       "stillPos": "center",
