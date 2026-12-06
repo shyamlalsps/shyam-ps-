@@ -38,6 +38,26 @@
   ],
   "projects": [
     {
+      "id": "proj-1796558281384",
+      "title": "ULLAKAM",
+      "category": "Feature Films",
+      "role": "DI CONFORMIST AND ASS COLORIST",
+      "language": "Malayalam",
+      "description": "",
+      "videoUrl": "",
+      "fit": "cover",
+      "pos": "center",
+      "stillFit": "cover",
+      "stillPos": "center",
+      "grabFit": "cover",
+      "grabPos": "center",
+      "image": "",
+      "stills": [],
+      "grabs": [],
+      "beforeImg": "",
+      "afterImg": ""
+    },
+    {
       "id": "proj-1796557578790",
       "title": "CANON",
       "category": "Advertisements",
